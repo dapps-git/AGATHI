@@ -12,7 +12,7 @@ const router = express.Router();
 router.get('/', async (req, res) => {
   try {
     if (mongoose.connection.readyState === 1) {
-      const products = await Product.find({}).sort({ createdAt: -1 });
+      const products = await Product.find({}).sort({ createdAt: -1 }).lean();
       res.json(products);
     } else {
       const db = getFallbackDb();
