@@ -7,6 +7,7 @@ import OrderModal from '../components/OrderModal';
 import { AuthContext } from '../context/AuthContext';
 import reviewImages from '../utils/reviewImages';
 import CUSTOMER_VOICE_REVIEWS from '../utils/defaultVoiceReviews';
+import DEFAULT_PRODUCTS from '../utils/defaultProducts';
 import { getDynamicReviews, isBrokenReviewUrl } from '../utils/reviewStorage';
 
 const getReviewImgSrc = (img) => {
@@ -36,10 +37,16 @@ const getInitialProducts = () => {
     const cached = localStorage.getItem('agadi_products_cache');
     if (cached) {
       const parsed = JSON.parse(cached);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      const isStaleFallback =
+        Array.isArray(parsed) &&
+        parsed.length === 1 &&
+        parsed[0]?._id === '6a63821d848b68b7cd25b23d';
+      if (Array.isArray(parsed) && parsed.length > 0 && !isStaleFallback) {
+        return parsed;
+      }
     }
   } catch (e) {}
-  return null;
+  return DEFAULT_PRODUCTS;
 };
 
 let memoryProducts = getInitialProducts();
@@ -125,7 +132,11 @@ const Home = () => {
       }
       try {
         const { data } = await API.get('/products');
-        if (data && Array.isArray(data) && data.length > 0 && isMounted) {
+        const isOldFallback =
+          Array.isArray(data) &&
+          data.length === 1 &&
+          data[0]?._id === '6a63821d848b68b7cd25b23d';
+        if (data && Array.isArray(data) && data.length > 0 && !isOldFallback && isMounted) {
           memoryProducts = data;
           setProducts(data);
           try {

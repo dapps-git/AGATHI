@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, MessageCircle, Check, ShieldCheck } from 'lucide-react';
 import API from '../utils/api';
+import DEFAULT_PRODUCTS from '../utils/defaultProducts';
 import OrderModal from '../components/OrderModal';
 import { AuthContext } from '../context/AuthContext';
 
@@ -23,7 +24,7 @@ const ProductDetail = () => {
         }
       }
     } catch (e) {}
-    return null;
+    return DEFAULT_PRODUCTS.find(p => p._id === id) || null;
   });
   const [loading, setLoading] = useState(!product);
   const [showOrderModal, setShowOrderModal] = useState(false);
