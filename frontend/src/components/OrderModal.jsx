@@ -358,6 +358,11 @@ const OrderModal = ({ product, onClose }) => {
         quantity,
         currency: 'INR',
         receipt: `agadi_${Date.now()}`,
+        customerDetails: {
+          user: user?._id || null,
+          ...formData,
+          address: compositedAddress,
+        },
       });
 
       const options = {
@@ -431,18 +436,20 @@ const OrderModal = ({ product, onClose }) => {
             const url = `https://api.whatsapp.com/send?phone=${ownerWhatsApp}&text=${encodeURIComponent(waMessage)}`;
             setWaUrl(url);
 
-            await API.post('/orders', {
-              user: user?._id || null,
-              ...formData,
-              address: compositedAddress,
-              productId: product._id,
-              quantity,
-              paymentMethod: 'Razorpay',
-              paymentStatus: 'Paid',
-              razorpayOrderId: response.razorpay_order_id,
-              razorpayPaymentId: response.razorpay_payment_id,
-              razorpaySignature: response.razorpay_signature,
-            }).catch(() => {});
+            if (!verifyData?.orderUpdated) {
+              await API.post('/orders', {
+                user: user?._id || null,
+                ...formData,
+                address: compositedAddress,
+                productId: product._id,
+                quantity,
+                paymentMethod: 'Razorpay',
+                paymentStatus: 'Paid',
+                razorpayOrderId: response.razorpay_order_id,
+                razorpayPaymentId: response.razorpay_payment_id,
+                razorpaySignature: response.razorpay_signature,
+              });
+            }
 
             setPaymentResult({
               paymentId: response.razorpay_payment_id,

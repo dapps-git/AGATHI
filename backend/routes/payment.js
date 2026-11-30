@@ -2,7 +2,8 @@ import express from 'express';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
-import { getFallbackDb } from '../utils/dbFallback.js';
+import Order from '../models/Order.js';
+import { getFallbackDb, saveFallbackDb } from '../utils/dbFallback.js';
 
 const router = express.Router();
 
@@ -49,11 +50,43 @@ const createRazorpayOrder = async ({ amount, currency, receipt, keyId, keySecret
   }
 };
 
+const markOrderAsPaid = async ({ razorpayOrderId, razorpayPaymentId }) => {
+  if (!razorpayOrderId) return null;
+
+  if (mongoose.connection.readyState === 1) {
+    const updated = await Order.findOneAndUpdate(
+      { razorpayOrderId },
+      {
+        status: 'Paid',
+        paymentStatus: 'Paid',
+        paymentMethod: 'Razorpay',
+        razorpayPaymentId,
+      },
+      { new: true }
+    );
+    if (updated) return updated;
+  }
+
+  const db = getFallbackDb();
+  const idx = (db.orders || []).findIndex((o) => o.razorpayOrderId === razorpayOrderId);
+  if (idx !== -1) {
+    db.orders[idx].status = 'Paid';
+    db.orders[idx].paymentStatus = 'Paid';
+    db.orders[idx].paymentMethod = 'Razorpay';
+    db.orders[idx].razorpayPaymentId = razorpayPaymentId;
+    db.orders[idx].updatedAt = new Date().toISOString();
+    saveFallbackDb(db);
+    return db.orders[idx];
+  }
+
+  return null;
+};
+
 // @desc    Create a Razorpay order (amount calculated strictly on backend from product price * quantity)
 // @route   POST /api/create-order
 // @access  Public
 router.post('/create-order', async (req, res) => {
-  const { productId, quantity = 1, currency = 'INR', receipt } = req.body;
+  const { productId, quantity = 1, currency = 'INR', receipt, customerDetails } = req.body;
 
   const qty = Number(quantity);
   if (!productId || !Number.isInteger(qty) || qty < 1) {
@@ -104,10 +137,80 @@ router.post('/create-order', async (req, res) => {
       keySecret,
     });
 
+    // Save a Pending order immediately before opening Razorpay modal so mobile UPI app-switches never lose customer details
+    let dbOrderId = null;
+    if (customerDetails && customerDetails.name && customerDetails.phone && customerDetails.address) {
+      const totalPrice = amountInPaise / 100;
+      if (mongoose.connection.readyState === 1 && !isFallbackId) {
+        try {
+          const pendingOrder = await Order.create({
+            user: customerDetails.user || null,
+            name: customerDetails.name,
+            phone: customerDetails.phone,
+            alternatePhone: customerDetails.alternatePhone || undefined,
+            email: customerDetails.email,
+            address: customerDetails.address,
+            landmark: customerDetails.landmark || undefined,
+            district: customerDetails.district,
+            state: customerDetails.state || 'Kerala',
+            country: customerDetails.country || 'India',
+            pinCode: customerDetails.pinCode,
+            product: product._id,
+            quantity: qty,
+            totalPrice,
+            status: 'Pending',
+            paymentMethod: 'Razorpay',
+            paymentStatus: 'Pending',
+            razorpayOrderId: order.id,
+          });
+          dbOrderId = pendingOrder._id;
+        } catch (orderErr) {
+          console.error('Pre-save pending order skipped:', orderErr.message);
+        }
+      } else {
+        try {
+          const db = getFallbackDb();
+          const newOrder = {
+            _id: 'ord-' + Date.now(),
+            user: customerDetails.user || null,
+            name: customerDetails.name,
+            phone: customerDetails.phone,
+            alternatePhone: customerDetails.alternatePhone || '',
+            email: customerDetails.email,
+            address: customerDetails.address,
+            landmark: customerDetails.landmark || '',
+            district: customerDetails.district,
+            state: customerDetails.state || 'Kerala',
+            country: customerDetails.country || 'India',
+            pinCode: customerDetails.pinCode,
+            product: {
+              _id: product._id,
+              name: product.name,
+              price: product.price,
+            },
+            quantity: qty,
+            totalPrice,
+            status: 'Pending',
+            paymentMethod: 'Razorpay',
+            paymentStatus: 'Pending',
+            razorpayOrderId: order.id,
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          db.orders.push(newOrder);
+          saveFallbackDb(db);
+          dbOrderId = newOrder._id;
+        } catch (fallbackErr) {
+          console.error('Pre-save fallback order skipped:', fallbackErr.message);
+        }
+      }
+    }
+
     return res.status(200).json({
       order_id: order.id,
       amount: order.amount,
       currency: order.currency,
+      dbOrderId,
     });
   } catch (error) {
     const statusCode = error?.statusCode === 401 ? 401 : 500;
@@ -119,7 +222,7 @@ router.post('/create-order', async (req, res) => {
   }
 });
 
-// @desc    Verify Razorpay payment signature
+// @desc    Verify Razorpay payment signature and mark pre-saved order as Paid
 // @route   POST /api/verify-payment
 // @access  Public
 router.post('/verify-payment', async (req, res) => {
@@ -159,12 +262,70 @@ router.post('/verify-payment', async (req, res) => {
     });
   }
 
+  const updatedOrder = await markOrderAsPaid({
+    razorpayOrderId: razorpay_order_id,
+    razorpayPaymentId: razorpay_payment_id,
+  });
+
   return res.status(200).json({
     success: true,
     message: 'Payment verified successfully',
     razorpay_order_id,
     razorpay_payment_id,
+    orderUpdated: Boolean(updatedOrder),
   });
+});
+
+// @desc    Razorpay webhook to capture mobile UPI payments even if customer closes browser
+// @route   POST /api/razorpay-webhook
+// @access  Public (verified via Razorpay API / Webhook Secret)
+router.post('/razorpay-webhook', async (req, res) => {
+  try {
+    const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
+    const signature = req.headers['x-razorpay-signature'];
+
+    if (webhookSecret && signature) {
+      const expected = crypto
+        .createHmac('sha256', webhookSecret)
+        .update(JSON.stringify(req.body))
+        .digest('hex');
+      if (expected !== signature) {
+        return res.status(400).json({ message: 'Invalid webhook signature' });
+      }
+    }
+
+    const event = req.body?.event;
+    if (event === 'payment.captured' || event === 'order.paid') {
+      const paymentEntity = req.body?.payload?.payment?.entity;
+      const orderId = paymentEntity?.order_id || req.body?.payload?.order?.entity?.id;
+      const paymentId = paymentEntity?.id;
+
+      if (orderId && paymentId) {
+        // Double-check directly with Razorpay API if webhook secret is not configured
+        if (!webhookSecret) {
+          const keyId = (process.env.RAZORPAY_KEY_ID || '').trim();
+          const keySecret = (process.env.RAZORPAY_KEY_SECRET || '').trim();
+          if (!keyId || !keySecret) {
+            return res.status(500).json({ message: 'Razorpay credentials missing' });
+          }
+          const authHeader = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+          const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${paymentId}`, {
+            headers: { Authorization: `Basic ${authHeader}` },
+          });
+          const rzpPayment = await rzpRes.json();
+          if (!rzpRes.ok || rzpPayment.status !== 'captured' || rzpPayment.order_id !== orderId) {
+            return res.status(400).json({ message: 'Payment not captured' });
+          }
+        }
+
+        await markOrderAsPaid({ razorpayOrderId: orderId, razorpayPaymentId: paymentId });
+      }
+    }
+
+    return res.status(200).json({ status: 'ok' });
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
 });
 
 export default router;
