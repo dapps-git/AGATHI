@@ -33,13 +33,14 @@ const KERALA_DISTRICTS = {
   'Wayanad': ['Kalpetta', 'Mananthavady', 'Sulthan Bathery', 'Vythiri', 'Meppadi']
 };
 
-const OrderModal = ({ product, onClose }) => {
+const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, onClose }) => {
   const { user } = useContext(AuthContext);
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [pinValidating, setPinValidating] = useState(false);
   const [pinValid, setPinValid] = useState(null); // null=unchecked, true=valid, false=invalid
+  const isCartCheckout = Array.isArray(cartItems) && cartItems.length > 0;
 
   // Form Fields
   const [formData, setFormData] = useState({
@@ -70,7 +71,8 @@ const OrderModal = ({ product, onClose }) => {
     city: '',
   });
 
-  const [quantity, setQuantity] = useState(1);
+  const [quantity, setQuantity] = useState(Math.max(1, Number(initialQuantity) || 1));
+  const [selectedPayMethod, setSelectedPayMethod] = useState('upi');
 
   // country-state-city state
   const [countries, setCountries] = useState([]);
@@ -333,7 +335,15 @@ const OrderModal = ({ product, onClose }) => {
   const [waUrl, setWaUrl] = useState('');
   const [paymentResult, setPaymentResult] = useState(null);
 
-  const handleRazorpayPayment = async () => {
+  const checkoutItems = isCartCheckout
+    ? cartItems
+    : product
+      ? [{ ...product, image: product.images?.[0], quantity }]
+      : [];
+  const primaryProduct = checkoutItems[0] || {};
+  const totalQuantity = checkoutItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+
+  const handleRazorpayPayment = async (preferredMethod = selectedPayMethod) => {
     setError('');
     const razorpayKeyId = import.meta.env.VITE_RAZORPAY_KEY_ID;
 
@@ -354,9 +364,14 @@ const OrderModal = ({ product, onClose }) => {
     setLoading(true);
     try {
       const { data: orderData } = await API.post('/create-order', {
-        productId: product._id,
-        productName: product.name,
-        quantity,
+        productId: primaryProduct._id,
+        productName: primaryProduct.name,
+        quantity: totalQuantity,
+        items: checkoutItems.map((i) => ({
+          productId: i._id,
+          productName: i.name,
+          quantity: i.quantity || 1,
+        })),
         currency: 'INR',
         receipt: `agadi_${Date.now()}`,
         customerDetails: {
@@ -366,17 +381,34 @@ const OrderModal = ({ product, onClose }) => {
         },
       });
 
+      const methodOrderMap = {
+        upi: ['upi', 'card', 'wallet', 'netbanking'],
+        card: ['card', 'upi', 'wallet', 'netbanking'],
+        wallet: ['wallet', 'upi', 'card', 'netbanking'],
+        netbanking: ['netbanking', 'upi', 'card', 'wallet'],
+      };
+
       const options = {
         key: razorpayKeyId,
         amount: orderData.amount,
         currency: orderData.currency,
         name: 'Agadi Naturals',
-        description: product.name || 'Agadi Choorna',
+        description:
+          checkoutItems.length > 1
+            ? `${primaryProduct.name} + ${checkoutItems.length - 1} more`
+            : primaryProduct.name || 'Agadi Choornam',
         order_id: orderData.order_id,
         prefill: {
           name: formData.name,
           email: formData.email,
           contact: formData.phone,
+          method: preferredMethod || 'upi',
+        },
+        config: {
+          display: {
+            sequence: methodOrderMap[preferredMethod] || methodOrderMap.upi,
+            preferences: { show_default_blocks: true },
+          },
         },
         notes: {
           address: compositedAddress,
@@ -413,6 +445,10 @@ const OrderModal = ({ product, onClose }) => {
             const calcTotalPrice = orderData.amount / 100;
             const ownerWhatsApp = '919539416003';
 
+            const itemsSummary = checkoutItems
+              .map((item) => `${item.name} × ${item.quantity || 1}`)
+              .join(', ');
+
             const waMessage = [
               `🌿 *_AGADI CHOORNAM_*`,
               `*_PAID ORDER CONFIRMATION_*`,
@@ -424,8 +460,8 @@ const OrderModal = ({ product, onClose }) => {
               `📌 Pincode: ${formData.pinCode || ''}`,
               `📞 Phone Number: ${formData.phone}${formData.alternatePhone ? ` / ${formData.alternatePhone}` : ''}`,
               ``,
-              `🛒 *Product:* ${product.name || 'Agadi Choorna'}`,
-              `📦 *Quantity:* ${quantity}`,
+              `🛒 *Product:* ${itemsSummary}`,
+              `📦 *Quantity:* ${totalQuantity}`,
               `💰 *Total Paid:* ₹${calcTotalPrice}`,
               `✅ *Payment Status:* PAID (Razorpay)`,
               `🧾 *Payment ID:* ${response.razorpay_payment_id}`,
@@ -442,14 +478,18 @@ const OrderModal = ({ product, onClose }) => {
                 user: user?._id || null,
                 ...formData,
                 address: compositedAddress,
-                productId: product._id,
-                quantity,
+                productId: primaryProduct._id,
+                quantity: totalQuantity,
                 paymentMethod: 'Razorpay',
                 paymentStatus: 'Paid',
                 razorpayOrderId: response.razorpay_order_id,
                 razorpayPaymentId: response.razorpay_payment_id,
                 razorpaySignature: response.razorpay_signature,
               });
+            }
+
+            if (typeof onOrderSuccess === 'function') {
+              onOrderSuccess();
             }
 
             setPaymentResult({
@@ -487,7 +527,10 @@ const OrderModal = ({ product, onClose }) => {
     }
   };
 
-  const totalPrice = product.price * quantity;
+  const totalPrice = checkoutItems.reduce(
+    (sum, item) => sum + Number(item.price || 0) * (item.quantity || 1),
+    0
+  );
 
   // Searchable districts logic
   const getDistrictOptions = () => {
@@ -518,8 +561,8 @@ const OrderModal = ({ product, onClose }) => {
   const cityOptions = getCityOptions();
 
   return (
-    <div className="modal-overlay">
-      <div className="modal-container" style={{ maxWidth: '540px' }}>
+    <div className="modal-overlay order-page-overlay">
+      <div className="modal-container order-page-container" style={{ maxWidth: '540px' }}>
         <button onClick={onClose} className="modal-close" aria-label="Close modal">
           <X size={20} />
         </button>
@@ -752,6 +795,7 @@ const OrderModal = ({ product, onClose }) => {
                     <input
                       type="text"
                       id="district"
+                      className="district-search-input"
                       placeholder="Search / select district"
                       value={districtSearch}
                       onChange={(e) => {
@@ -763,10 +807,10 @@ const OrderModal = ({ product, onClose }) => {
                       onBlur={() => {
                         setTimeout(() => setIsDistrictDropdownOpen(false), 200);
                       }}
-                      style={{ padding: '8px 12px 8px 30px', fontSize: '0.85rem' }}
+                      style={{ padding: '10px 12px 10px 36px', fontSize: '0.9rem' }}
                       disabled={!selectedStateCode}
                     />
-                    <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+                    <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)', pointerEvents: 'none' }} />
                   </div>
 
                   {isDistrictDropdownOpen && filteredDistrictOptions.length > 0 && (
@@ -959,45 +1003,70 @@ const OrderModal = ({ product, onClose }) => {
 
           {step === 2 && (
             <div className="order-summary" style={{ textAlign: 'left' }}>
-              {/* Product Info Card */}
-              <div style={{ display: 'flex', gap: '12px', padding: '12px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', marginBottom: '16px', backgroundColor: 'var(--card-bg)' }}>
-                <img
-                  src={product.images[0]}
-                  alt={product.name}
-                  style={{ width: '70px', height: '70px', objectFit: 'contain', backgroundColor: 'white', borderRadius: '6px', border: '1px solid var(--border-color)', padding: '2px' }}
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = 'https://placehold.co/100x100/f0f3ee/2f4f1e?text=Agadi';
-                  }}
-                />
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
-                    <img src={productIcon} alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
-                    <h4 style={{ color: 'var(--primary-green)', margin: 0, fontSize: '0.95rem', fontWeight: '700' }}>{product.name}</h4>
+              {/* Product Info Card(s) */}
+              {isCartCheckout ? (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
+                  {checkoutItems.map((item) => (
+                    <div key={item._id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', padding: '10px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--card-bg)' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                        <img
+                          src={item.image || '/images/product-pouch.webp'}
+                          alt={item.name}
+                          style={{ width: '48px', height: '48px', objectFit: 'contain', backgroundColor: 'white', borderRadius: '6px', border: '1px solid var(--border-color)', padding: '2px' }}
+                        />
+                        <div>
+                          <div style={{ color: 'var(--primary-green)', fontSize: '0.88rem', fontWeight: '700' }}>{item.name}</div>
+                          <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>Qty: {item.quantity} × ₹{item.price}</div>
+                        </div>
+                      </div>
+                      <div style={{ fontWeight: '700', color: 'var(--primary-green)', fontSize: '0.9rem' }}>
+                        ₹{Number(item.price) * (item.quantity || 1)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <div style={{ display: 'flex', gap: '12px', padding: '12px', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-md)', marginBottom: '16px', backgroundColor: 'var(--card-bg)' }}>
+                    <img
+                      src={primaryProduct.image || '/images/product-pouch.webp'}
+                      alt={primaryProduct.name}
+                      style={{ width: '70px', height: '70px', objectFit: 'contain', backgroundColor: 'white', borderRadius: '6px', border: '1px solid var(--border-color)', padding: '2px' }}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://placehold.co/100x100/f0f3ee/2f4f1e?text=Agadi';
+                      }}
+                    />
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '2px' }}>
+                        <img src={productIcon} alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                        <h4 style={{ color: 'var(--primary-green)', margin: 0, fontSize: '0.95rem', fontWeight: '700' }}>{primaryProduct.name}</h4>
+                      </div>
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>Authentic Ayurvedic Formulation</p>
+                      <div style={{ fontWeight: '700', color: 'var(--primary-green)', marginTop: '4px', fontSize: '0.9rem' }}>₹{primaryProduct.price} each</div>
+                    </div>
                   </div>
-                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>Ayurvedic Weight Gain Formulation</p>
-                  <div style={{ fontWeight: '700', color: 'var(--primary-green)', marginTop: '4px', fontSize: '0.9rem' }}>₹{product.price} each</div>
-                </div>
-              </div>
 
-              {/* Quantity Select */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <span style={{ fontWeight: '600', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <img src={quantityIcon} alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
-                  Select Quantity:
-                </span>
-                <div className="qty-control">
-                  <button type="button" onClick={() => handleQuantityChange(-1)} className="qty-btn" disabled={quantity <= 1}>-</button>
-                  <span className="qty-val">{quantity}</span>
-                  <button type="button" onClick={() => handleQuantityChange(1)} className="qty-btn">+</button>
-                </div>
-              </div>
+                  {/* Quantity Select */}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                    <span style={{ fontWeight: '600', fontSize: '0.85rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <img src={quantityIcon} alt="" style={{ width: '16px', height: '16px', objectFit: 'contain' }} />
+                      Select Quantity:
+                    </span>
+                    <div className="qty-control">
+                      <button type="button" onClick={() => handleQuantityChange(-1)} className="qty-btn" disabled={quantity <= 1}>-</button>
+                      <span className="qty-val">{quantity}</span>
+                      <button type="button" onClick={() => handleQuantityChange(1)} className="qty-btn">+</button>
+                    </div>
+                  </div>
+                </>
+              )}
 
               {/* Pricing breakdown */}
               <div style={{ borderTop: '1px dashed var(--border-color)', borderBottom: '1px dashed var(--border-color)', padding: '10px 0', marginBottom: '16px' }}>
                 <div className="order-summary-row" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
                   <span>Product Subtotal</span>
-                  <span>₹{product.price} x {quantity}</span>
+                  <span>{isCartCheckout ? `${totalQuantity} items` : `₹${primaryProduct.price} x ${quantity}`}</span>
                 </div>
                 <div className="order-summary-row" style={{ fontSize: '0.8rem', marginBottom: '6px' }}>
                   <span>Shipping Charges</span>
@@ -1057,7 +1126,7 @@ const OrderModal = ({ product, onClose }) => {
                 </button>
                 <button
                   type="button"
-                  onClick={handleRazorpayPayment}
+                  onClick={() => handleRazorpayPayment()}
                   className="btn btn-primary"
                   style={{ flexGrow: 2, padding: '11px', fontSize: '0.9rem' }}
                   disabled={loading}

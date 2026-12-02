@@ -58,6 +58,14 @@ const orderSchema = new mongoose.Schema(
       ref: 'Product',
       required: [true, 'Please add a product'],
     },
+    items: [
+      {
+        product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
+        name: { type: String },
+        price: { type: Number },
+        quantity: { type: Number, default: 1 },
+      },
+    ],
     quantity: {
       type: Number,
       required: true,

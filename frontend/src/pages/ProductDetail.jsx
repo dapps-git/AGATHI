@@ -1,15 +1,20 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { ArrowLeft, ShoppingBag, MessageCircle, Check, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ShoppingBag, ShoppingCart, Check, ShieldCheck, Minus, Plus } from 'lucide-react';
 import API from '../utils/api';
 import OrderModal from '../components/OrderModal';
+import AgadiChoornamShowcase from '../components/AgadiChoornamShowcase';
+import ProductReviews from '../components/ProductReviews';
+import { TrustCertificationBadges } from '../components/PaymentIcons';
 import { AuthContext } from '../context/AuthContext';
+import { CartContext } from '../context/CartContext';
 
 const ProductDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useContext(AuthContext);
+  const { addToCart } = useContext(CartContext);
 
   const [product, setProduct] = useState(() => {
     if (location.state?.product) return location.state.product;
@@ -27,6 +32,7 @@ const ProductDetail = () => {
   });
   const [loading, setLoading] = useState(!product);
   const [showOrderModal, setShowOrderModal] = useState(false);
+  const [quantity, setQuantity] = useState(1);
 
   useEffect(() => {
     // Always start at the top of the product detail page, never scrolled down or near the footer
@@ -179,23 +185,66 @@ const ProductDetail = () => {
 
           {/* Right: Product Info & Actions */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {/* Title (reduced font size and weight) */}
+            {/* Title */}
             <h1 style={{
-              fontSize: '1.25rem',
-              fontWeight: '600',
+              fontSize: '1.45rem',
+              fontWeight: '700',
               color: '#1e293b',
               margin: 0,
-              lineHeight: 1.3
+              lineHeight: 1.28
             }}>
               {product.name}
             </h1>
 
-            {/* Price (reduced font size and weight) */}
-            <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '10px' }}>
+            {/* Price */}
+            <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
               <div style={{ fontSize: '1.35rem', fontWeight: '700', color: 'var(--primary-green)' }}>
-                ₹{product.price}
+                Rs. {Number(product.price).toFixed(2)}
               </div>
             </div>
+
+            {/* Quantity + Add to Cart Row */}
+            <div className="pd-qty-cart-row">
+              <div className="pd-qty-stepper">
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  aria-label="Decrease quantity"
+                >
+                  <Minus size={15} />
+                </button>
+                <span>{quantity}</span>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((q) => q + 1)}
+                  aria-label="Increase quantity"
+                >
+                  <Plus size={15} />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => addToCart(product, quantity, true)}
+                className="pd-add-to-cart-btn"
+              >
+                <ShoppingCart size={17} />
+                <span>Add to cart</span>
+              </button>
+            </div>
+
+            {/* Full-Width Buy It Now */}
+            <button
+              type="button"
+              onClick={handleBuyNow}
+              className="pd-buy-now-btn"
+            >
+              <ShoppingBag size={18} />
+              <span className="pd-buy-now-label">Buy it now</span>
+            </button>
+
+            {/* GMP / AYUSH / Make in India Certifications */}
+            <TrustCertificationBadges />
 
             {/* Description */}
             <div>
@@ -223,38 +272,25 @@ const ProductDetail = () => {
                 </div>
               </div>
             )}
-
-            {/* Action Button: Only Buy Now Button */}
-            <div style={{ marginTop: '6px' }}>
-              <button
-                type="button"
-                onClick={handleBuyNow}
-                className="btn btn-primary"
-                style={{
-                  width: '100%',
-                  padding: '12px 24px',
-                  fontSize: '0.92rem',
-                  fontWeight: '700',
-                  borderRadius: '8px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '8px',
-                  boxShadow: '0 4px 12px rgba(47, 79, 30, 0.2)'
-                }}
-              >
-                <ShoppingBag size={18} />
-                <span>Buy Now • ₹{product.price}</span>
-              </button>
-            </div>
           </div>
         </div>
       </div>
+
+      {/* Agadi Choornam Detailed Showcase (moved from Home page) */}
+      {product.name && product.name.toLowerCase().includes('choornam') && (
+        <div style={{ marginTop: '32px' }}>
+          <AgadiChoornamShowcase />
+        </div>
+      )}
+
+      {/* Customer Reviews Section (all products) */}
+      <ProductReviews productId={product._id} />
 
       {/* Order Modal on Buy Now */}
       {showOrderModal && (
         <OrderModal
           product={product}
+          initialQuantity={quantity}
           onClose={() => setShowOrderModal(false)}
         />
       )}

@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBag, Eye } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
+import { CartContext } from '../context/CartContext';
 
 const ProductCard = ({ product, onBuyNow }) => {
   const navigate = useNavigate();
+  const { addToCart } = useContext(CartContext);
 
   const handleViewDetails = (e) => {
     e.stopPropagation();
@@ -48,12 +50,14 @@ const ProductCard = ({ product, onBuyNow }) => {
         <div className="product-card-actions">
           <button
             type="button"
-            onClick={handleViewDetails}
+            onClick={(e) => {
+              e.stopPropagation();
+              addToCart(product, 1, true);
+            }}
             className="btn btn-outline product-btn-details"
-            title="View Details"
+            title="Add to Cart"
           >
-            <Eye size={15} />
-            <span className="product-btn-text">View Details</span>
+            <span className="product-btn-text">Add to Cart</span>
           </button>
           <button
             type="button"

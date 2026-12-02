@@ -1,10 +1,12 @@
 import React, { useContext, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { CartProvider } from './context/CartContext';
 import { AdminAuthProvider, AdminAuthContext } from './context/AdminAuthContext';
 
 // Public Components & Pages
 import Navbar from './components/Navbar';
+import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import Home from './pages/Home';
 import Login from './pages/Login';
@@ -79,6 +81,7 @@ function PublicAppContent() {
   return (
     <div className="app-layout" style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
       {!hideLayout && <Navbar />}
+      {!hideLayout && <CartDrawer />}
       <main style={{ flexGrow: 1 }}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -138,7 +141,9 @@ function AppRouter() {
 
   return (
     <AuthProvider>
-      <PublicAppContent />
+      <CartProvider>
+        <PublicAppContent />
+      </CartProvider>
     </AuthProvider>
   );
 }

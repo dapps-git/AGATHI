@@ -82,22 +82,10 @@ const markOrderAsPaid = async ({ razorpayOrderId, razorpayPaymentId }) => {
   return null;
 };
 
-// @desc    Create a Razorpay order (amount calculated strictly on backend from product price * quantity)
-// @route   POST /api/create-order
-// @access  Public
-router.post('/create-order', async (req, res) => {
-  const { productId, productName, quantity = 1, currency = 'INR', receipt, customerDetails } = req.body;
-
-  const qty = Number(quantity);
-  if ((!productId && !productName) || !Number.isInteger(qty) || qty < 1) {
-    return res.status(400).json({
-      message: 'Valid productId and quantity (>= 1) are required',
-    });
-  }
-
-  let product = null;
+const resolveProduct = async (productId, productName) => {
   const isFallbackId = typeof productId === 'string' && productId.startsWith('prod-');
   const trimmedName = typeof productName === 'string' ? productName.trim() : '';
+  let product = null;
 
   if (mongoose.connection.readyState === 1 && !isFallbackId && productId) {
     try {
@@ -122,11 +110,54 @@ router.post('/create-order', async (req, res) => {
       (trimmedName ? list.find((p) => p.name?.toLowerCase() === trimmedName.toLowerCase()) : null);
   }
 
-  if (!product) {
-    return res.status(404).json({ message: 'Product not found' });
+  return product;
+};
+
+// @desc    Create a Razorpay order (amount calculated strictly on backend from product price * quantity)
+// @route   POST /api/create-order
+// @access  Public
+router.post('/create-order', async (req, res) => {
+  const { productId, productName, quantity = 1, items, currency = 'INR', receipt, customerDetails } = req.body;
+
+  const requestedItems =
+    Array.isArray(items) && items.length > 0
+      ? items
+      : productId || productName
+        ? [{ productId, productName, quantity }]
+        : [];
+
+  if (requestedItems.length === 0) {
+    return res.status(400).json({
+      message: 'Valid productId and quantity (>= 1) are required',
+    });
   }
 
-  const amountInPaise = Math.round(Number(product.price) * qty * 100);
+  const resolvedItems = [];
+  let amountInPaise = 0;
+  let totalQty = 0;
+
+  for (const item of requestedItems) {
+    const itemQty = Number(item.quantity || 1);
+    if (!Number.isInteger(itemQty) || itemQty < 1) {
+      return res.status(400).json({ message: 'Valid quantity (>= 1) is required' });
+    }
+    const prod = await resolveProduct(item.productId, item.productName);
+    if (!prod) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+    resolvedItems.push({
+      product: prod._id,
+      name: prod.name,
+      price: Number(prod.price),
+      quantity: itemQty,
+    });
+    amountInPaise += Math.round(Number(prod.price) * itemQty * 100);
+    totalQty += itemQty;
+  }
+
+  const product = resolvedItems[0];
+  const qty = totalQty;
+  const isFallbackId = typeof product.product === 'string' && product.product.startsWith('prod-');
   if (!Number.isFinite(amountInPaise) || amountInPaise < 100) {
     return res.status(400).json({
       message: 'Amount must be at least 100 paise (₹1.00)',
@@ -168,7 +199,8 @@ router.post('/create-order', async (req, res) => {
             state: customerDetails.state || 'Kerala',
             country: customerDetails.country || 'India',
             pinCode: customerDetails.pinCode,
-            product: product._id,
+            product: product.product,
+            items: resolvedItems,
             quantity: qty,
             totalPrice,
             status: 'Pending',
@@ -197,10 +229,11 @@ router.post('/create-order', async (req, res) => {
             country: customerDetails.country || 'India',
             pinCode: customerDetails.pinCode,
             product: {
-              _id: product._id,
+              _id: product.product,
               name: product.name,
               price: product.price,
             },
+            items: resolvedItems,
             quantity: qty,
             totalPrice,
             status: 'Pending',
