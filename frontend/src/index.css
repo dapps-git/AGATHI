@@ -7374,3 +7374,315 @@ select.status-select:focus {
     margin: 0 !important;
   }
 }
+
+
+/* ─── Mobile Hero Top Trust Text Overlay ──────────────────────────────────── */
+.hero-mobile-text-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hero-mobile-text-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    top: 26px;
+    left: 16px;
+    right: 92px;
+    z-index: 3;
+    pointer-events: none;
+    text-align: left;
+  }
+
+  .hero-mobile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #2f4f1e;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(47, 79, 30, 0.16);
+    margin-bottom: 8px;
+  }
+
+  .hero-mobile-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #1f3613;
+    margin: 0 0 6px;
+  }
+
+  .hero-mobile-subtext {
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #4a5544;
+    margin: 0;
+  }
+}
+
+
+/* ─── Mobile Editorial Hero Layout ("Rooted in Ayurveda") ─────────────────── */
+@media (max-width: 768px) {
+  .hero-mobile-text-overlay {
+    top: 68px !important;
+    left: 16px !important;
+    right: 16px !important;
+    align-items: center !important;
+    text-align: center !important;
+    pointer-events: none !important;
+  }
+
+  .hero-mobile-heading {
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 1.55rem !important;
+    font-weight: 500 !important;
+    line-height: 1.15 !important;
+    color: #264317 !important;
+    margin: 0 !important;
+  }
+
+  .hero-mobile-heading-italic {
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .hero-mobile-divider {
+    width: 48px;
+    height: 1.5px;
+    background: #4d6b38;
+    margin: 7px auto;
+  }
+
+  .hero-mobile-subtext {
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: #1f2937 !important;
+    margin: 0 !important;
+  }
+}
+
+
+/* ─── Simple Flat Order Confirmed / My Orders Layout ─────────────────────── */
+.oc-flat-page {
+  background: #ffffff;
+  min-height: 82vh;
+  padding: 108px 16px 48px;
+}
+
+.oc-flat-inner {
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.oc-flat-page-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.oc-flat-page-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.oc-flat-block {
+  padding: 14px 0 22px;
+  border-bottom: 1px solid #e5e7eb;
+  margin-bottom: 16px;
+}
+
+.oc-flat-header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.oc-flat-check {
+  color: #15803d;
+  margin-bottom: 6px;
+}
+
+.oc-flat-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 4px;
+}
+
+.oc-flat-sub {
+  font-size: 0.86rem;
+  color: #4b5563;
+  margin: 0;
+}
+
+.oc-flat-order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.oc-flat-status {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #166534;
+}
+
+.oc-flat-date {
+  font-size: 0.8rem;
+  color: #6b7280;
+}
+
+.oc-flat-delivery {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #1f2937;
+  padding: 10px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 12px;
+}
+
+.oc-flat-delivery svg {
+  color: #2f4f1e;
+  flex-shrink: 0;
+}
+
+.oc-flat-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.8rem;
+  color: #334155;
+  margin-bottom: 14px;
+  word-break: break-all;
+}
+
+.oc-flat-meta span {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.oc-flat-section {
+  margin-bottom: 14px;
+}
+
+.oc-flat-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.oc-flat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.oc-flat-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oc-flat-thumb {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.oc-flat-item-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.oc-flat-item-qty {
+  font-size: 0.76rem;
+  color: #6b7280;
+}
+
+.oc-flat-item-price {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.oc-flat-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  font-size: 0.9rem;
+  color: #111827;
+}
+
+.oc-flat-address {
+  font-size: 0.84rem;
+  color: #334155;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.oc-flat-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.oc-flat-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  width: auto;
+}
+
+.oc-flat-btn--primary {
+  background: #364f33;
+  color: #ffffff;
+  border: 1px solid #364f33;
+}
+
+.oc-flat-btn--outline {
+  background: #ffffff;
+  color: #364f33;
+  border: 1px solid #364f33;
+}
+
+.oc-flat-empty {
+  text-align: center;
+  padding: 40px 12px;
+  color: #64748b;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
