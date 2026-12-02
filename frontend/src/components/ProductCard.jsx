@@ -45,7 +45,12 @@ const ProductCard = ({ product, onBuyNow }) => {
           {product.name}
         </h3>
 
-        <div className="product-price">₹{product.price}</div>
+        <div className="product-price" style={{ fontWeight: '500' }}>
+          {product.mrp && Number(product.mrp) > Number(product.price) && (
+            <span className="price-mrp-strike">Rs. {Number(product.mrp).toFixed(2)}</span>
+          )}
+          <span className="price-selling">Rs. {Number(product.price).toFixed(2)}</span>
+        </div>
 
         <div className="product-card-actions">
           <button

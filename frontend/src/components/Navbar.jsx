@@ -1,11 +1,9 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Leaf, Menu, X, LogOut, User as UserIcon, ShoppingBag, HelpCircle, Search } from 'lucide-react';
-import { AuthContext } from '../context/AuthContext';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Menu, X, ShoppingBag, Search, Package, Truck, ShieldCheck, Zap, MessageCircle } from 'lucide-react';
 import { CartContext } from '../context/CartContext';
 
 const Navbar = () => {
-  const { user, logout } = useContext(AuthContext);
   const { cartCount, setIsCartOpen } = useContext(CartContext);
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -60,7 +58,28 @@ const Navbar = () => {
   const isTransparent = location.pathname === '/' && !isScrolled;
 
   return (
-    <nav className={`navbar ${isTransparent ? 'navbar--transparent' : 'navbar--solid'}`}>
+    <>
+      <div className="top-announcement-bar" aria-label="Store highlights">
+        <div className="top-announcement-track">
+          <span className="top-ann-item"><Truck size={13} /> All India Delivery</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><MessageCircle size={13} /> COD Through WhatsApp</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><ShieldCheck size={13} /> 100% Secured Payment</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><Zap size={13} /> Dispatched in 2 Days</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><Truck size={13} /> All India Delivery</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><MessageCircle size={13} /> COD Through WhatsApp</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><ShieldCheck size={13} /> 100% Secured Payment</span>
+          <span className="top-ann-dot">•</span>
+          <span className="top-ann-item"><Zap size={13} /> Dispatched in 2 Days</span>
+        </div>
+      </div>
+
+      <nav className={`navbar ${isTransparent ? 'navbar--transparent' : 'navbar--solid'}`}>
       <div className="container nav-container">
         {/* Mobile Left Controls: Hamburger + Search/Shop */}
         <div className="nav-mobile-left">
@@ -92,15 +111,19 @@ const Navbar = () => {
           />
         </div>
 
-        {/* Mobile Right Controls: Account + Cart */}
+        {/* Mobile Right Controls: Orders + Cart */}
         <div className="nav-mobile-right">
           <button
             type="button"
             className="nav-icon-btn"
-            onClick={() => navigate(user && !user.isAdmin ? '/my-orders' : '/login')}
-            aria-label={user ? 'My Orders' : 'Login'}
+            onClick={() => {
+              setIsOpen(false);
+              navigate('/orders');
+            }}
+            aria-label="My Orders"
+            title="My Orders"
           >
-            <UserIcon size={21} />
+            <Package size={20} />
           </button>
           <button
             type="button"
@@ -141,6 +164,17 @@ const Navbar = () => {
             </button>
           </li>
           <li>
+            <button
+              onClick={() => {
+                setIsOpen(false);
+                navigate('/orders');
+              }}
+              className="nav-link"
+            >
+              Orders
+            </button>
+          </li>
+          <li>
             <button onClick={() => handleNavClick('contact')} className="nav-link">
               Contact
             </button>
@@ -160,56 +194,10 @@ const Navbar = () => {
               {cartCount > 0 && <span className="nav-cart-badge">{cartCount}</span>}
             </button>
           </li>
-
-          {user && !user.isAdmin ? (
-            <>
-              <li>
-                <Link
-                  to="/my-orders"
-                  onClick={() => setIsOpen(false)}
-                  className="nav-link"
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '600' }}
-                >
-                  <ShoppingBag size={16} />
-                  <span>My Orders</span>
-                </Link>
-              </li>
-              <li className="user-nav-name" style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: '600', fontSize: '0.9rem' }}>
-                <UserIcon size={16} className="user-icon" />
-                <span>{user.name.split(' ')[0]}</span>
-              </li>
-              <li>
-                <button
-                  onClick={() => {
-                    logout();
-                    setIsOpen(false);
-                    navigate('/');
-                  }}
-                  className="btn btn-outline nav-btn-logout"
-                  style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 16px', fontSize: '0.85rem' }}
-                >
-                  <LogOut size={16} />
-                  <span>Logout</span>
-                </button>
-              </li>
-            </>
-          ) : (
-            <>
-              <li>
-                <Link to="/login" onClick={() => setIsOpen(false)} className="nav-link">
-                  Login
-                </Link>
-              </li>
-              <li>
-                <Link to="/signup" onClick={() => setIsOpen(false)} className="btn btn-primary nav-btn-register" style={{ padding: '10px 20px', fontSize: '0.9rem' }}>
-                  Register
-                </Link>
-              </li>
-            </>
-          )}
         </ul>
       </div>
     </nav>
+    </>
   );
 };
 

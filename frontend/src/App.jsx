@@ -9,14 +9,11 @@ import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import ForgotPassword from './pages/ForgotPassword';
 import Results from './pages/Results';
 import Policies from './pages/Policies';
-import MyOrders from './pages/MyOrders';
 import Enquiry from './pages/Enquiry';
 import ProductDetail from './pages/ProductDetail';
+import OrderConfirmed from './pages/OrderConfirmed';
 
 // Admin Components & Pages (completely separate)
 import AdminLogin from './pages/AdminLogin';
@@ -44,7 +41,7 @@ const AdminRoute = ({ children }) => {
 // ─── Public App Layout (uses AuthContext for customers only) ──────────────────
 function PublicAppContent() {
   const location = useLocation();
-  const hideLayout = ['/login', '/signup', '/forgot-password'].includes(location.pathname);
+  const hideLayout = false;
 
   // Scroll to top on every route change across all pages
   useEffect(() => {
@@ -85,13 +82,11 @@ function PublicAppContent() {
       <main style={{ flexGrow: 1 }}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
-          <Route path="/my-orders" element={<MyOrders />} />
           <Route path="/enquiry" element={<Enquiry />} />
           <Route path="/product/:id" element={<ProductDetail />} />
           <Route path="/products/:id" element={<ProductDetail />} />
+          <Route path="/order-confirmed" element={<OrderConfirmed />} />
+          <Route path="/orders" element={<OrderConfirmed showAllOrders={true} />} />
           <Route path="/results" element={<Results />} />
           <Route path="/policies" element={<Policies />} />
           <Route path="/privacy-policy" element={<Policies />} />

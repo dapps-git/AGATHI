@@ -1,6 +1,7 @@
 import React from 'react';
+import { Truck, Leaf, Headphones, ShieldCheck, PackageCheck, Banknote, Lock } from 'lucide-react';
 
-/** Compact overlapping UPI app badges (Paytm, PhonePe, GPay) used on Buy Now & Checkout buttons */
+/** Compact overlapping UPI app badges (Paytm, PhonePe, GPay) */
 export const UpiAppBadges = () => (
   <span className="upi-badges-group" aria-hidden="true">
     <span className="upi-badge-circle upi-badge-paytm">Paytm</span>
@@ -21,76 +22,158 @@ export const CardNetworkBadges = () => (
   </span>
 );
 
-/** Trust & Certification badges (GMP Certified, AYUSH Approved, Make in India) */
+/** Trust & Certification logos (GMP Certified, AYUSH Standard, Made in India) */
 export const TrustCertificationBadges = () => (
   <div className="trust-cert-row" aria-label="Product Certifications">
-    {/* GMP Certified */}
-    <div className="trust-cert-item">
-      <svg viewBox="0 0 80 80" width="64" height="64" className="trust-cert-svg">
-        <circle cx="40" cy="40" r="36" fill="none" stroke="#7c6334" strokeWidth="1.8" />
-        <circle cx="40" cy="40" r="24" fill="none" stroke="#7c6334" strokeWidth="1.2" />
-        <defs>
-          <path id="gmpTopArc" d="M 13,40 A 27,27 0 1,1 67,40" />
-          <path id="gmpBotArc" d="M 15,43 A 26,26 0 0,0 65,43" />
-        </defs>
-        <text fill="#5c4823" fontSize="6.3" fontWeight="700" letterSpacing="0.8">
-          <textPath href="#gmpTopArc" startOffset="50%" textAnchor="middle">
-            GOOD MANUFACTURING
-          </textPath>
-        </text>
-        <text fill="#5c4823" fontSize="6.5" fontWeight="700" letterSpacing="1.2">
-          <textPath href="#gmpBotArc" startOffset="50%" textAnchor="middle">
-            PRACTICE
-          </textPath>
-        </text>
-        <text x="40" y="42" textAnchor="middle" fill="#6b542b" fontSize="14" fontWeight="800">
-          GMP
-        </text>
-        <text x="40" y="51" textAnchor="middle" fill="#6b542b" fontSize="6.2" fontWeight="700">
-          CERTIFIED
-        </text>
-      </svg>
+    <div className="trust-cert-badge-wrap">
+      <img
+        src="/images/badges/gmp-certified.jpg"
+        alt="GMP Certified"
+        className="trust-cert-logo-img"
+      />
     </div>
-
-    {/* AYUSH Approved Product */}
-    <div className="trust-cert-item">
-      <svg viewBox="0 0 80 80" width="64" height="64" className="trust-cert-svg">
-        <circle cx="40" cy="40" r="36" fill="none" stroke="#7c6334" strokeWidth="1.8" />
-        <circle cx="40" cy="40" r="24" fill="none" stroke="#7c6334" strokeWidth="1.2" />
-        <defs>
-          <path id="ayushTopArc" d="M 13,40 A 27,27 0 1,1 67,40" />
-          <path id="ayushBotArc" d="M 15,43 A 26,26 0 0,0 65,43" />
-        </defs>
-        <text fill="#5c4823" fontSize="5.8" fontWeight="700" letterSpacing="0.6">
-          <textPath href="#ayushTopArc" startOffset="50%" textAnchor="middle">
-            AYUSH APPROVED PRODUCT
-          </textPath>
-        </text>
-        <text fill="#5c4823" fontSize="6.5" fontWeight="700" letterSpacing="1.2">
-          <textPath href="#ayushBotArc" startOffset="50%" textAnchor="middle">
-            PRODUCT
-          </textPath>
-        </text>
-        <text x="40" y="44" textAnchor="middle" fill="#6b542b" fontSize="11.5" fontWeight="800" letterSpacing="0.4">
-          AYUSH
-        </text>
-      </svg>
+    <div className="trust-cert-badge-wrap">
+      <img
+        src="/images/badges/ayush-standard.png"
+        alt="AYUSH Standard Quality"
+        className="trust-cert-logo-img"
+      />
     </div>
-
-    {/* Make in India */}
-    <div className="trust-cert-item trust-cert-makeinindia">
-      <svg viewBox="0 0 120 68" width="94" height="54" className="trust-cert-svg">
-        <path
-          d="M22 46 L25 32 L18 26 L22 18 L34 15 L44 19 L62 18 L86 20 L102 25 L108 32 L102 39 L93 38 L95 49 L85 49 L82 39 L65 39 L63 49 L53 49 L52 38 L37 39 L34 49 L24 49 Z"
-          fill="#6b542b"
-          opacity="0.92"
-        />
-        <circle cx="63" cy="29" r="9.5" fill="none" stroke="#fdfaf5" strokeWidth="1.2" />
-        <text x="63" y="32" textAnchor="middle" fill="#ffffff" fontSize="9" fontWeight="800" letterSpacing="0.6">
-          MAKE IN INDIA
-        </text>
-      </svg>
+    <div className="trust-cert-badge-wrap trust-cert-badge-wrap--india">
+      <img
+        src="/images/badges/made-in-india.jpg"
+        alt="Made in India"
+        className="trust-cert-logo-img trust-cert-logo-img--india"
+      />
     </div>
   </div>
 );
 
+/** Storefront Trust & Security Highlights Strip (Fast Shipping, Herbal, 24x7 Support + Secure Payments, Quality Packaging) */
+export const TrustHighlightsStrip = () => (
+  <div className="trust-highlights-wrap">
+    <div className="trust-highlights-grid">
+      <div className="trust-hl-item">
+        <div className="trust-hl-icon-box">
+          <Truck size={22} strokeWidth={1.8} />
+        </div>
+        <div className="trust-hl-title">Fast Shipping</div>
+        <div className="trust-hl-sub">Dispatched in 1–2 days</div>
+      </div>
+
+      <div className="trust-hl-item">
+        <div className="trust-hl-icon-box">
+          <Leaf size={22} strokeWidth={1.8} />
+        </div>
+        <div className="trust-hl-title">Herbal</div>
+        <div className="trust-hl-sub">Handmade in Kerala</div>
+      </div>
+
+      <a
+        href="https://wa.me/919539416003"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="trust-hl-item trust-hl-link"
+      >
+        <div className="trust-hl-icon-box">
+          <Headphones size={22} strokeWidth={1.8} />
+        </div>
+        <div className="trust-hl-title">24×7</div>
+        <div className="trust-hl-sub">Help on WhatsApp</div>
+      </a>
+    </div>
+
+    <div className="trust-security-strip">
+      <a
+        href="https://wa.me/919539416003?text=Hello,%20I%20would%20like%20to%20place%20a%20COD%20order."
+        target="_blank"
+        rel="noopener noreferrer"
+        className="trust-sec-item trust-hl-link"
+      >
+        <Banknote size={20} strokeWidth={1.9} />
+        <span>COD via WhatsApp</span>
+      </a>
+      <div className="trust-sec-item">
+        <ShieldCheck size={20} strokeWidth={1.9} />
+        <span>Secure Payments</span>
+      </div>
+      <div className="trust-sec-item">
+        <PackageCheck size={20} strokeWidth={1.9} />
+        <span>Quality Packaging</span>
+      </div>
+    </div>
+  </div>
+);
+
+
+/** Crisp brand payment logos strip (GPay, PhonePe, Paytm, UPI, Visa, Mastercard, RuPay) */
+export const AcceptedPaymentsStrip = () => (
+  <div className="accepted-payments-wrap" aria-label="Accepted Payment Methods">
+    <div className="accepted-payments-caption">
+      <Lock size={12} />
+      <span>100% Secured Payments via Razorpay</span>
+    </div>
+    <div className="accepted-payments-logos">
+      {/* Google Pay */}
+      <span className="ap-logo-pill" title="Google Pay">
+        <svg viewBox="0 0 46 20" width="38" height="16" aria-label="GPay">
+          <path d="M9.6 10.2c0-.5 0-1-.1-1.4H5v2.7h2.6c-.1.6-.5 1.2-1 1.5v1.3h1.6c1-.9 1.4-2.2 1.4-4.1z" fill="#4285F4" />
+          <path d="M5 14.9c1.3 0 2.4-.4 3.2-1.2l-1.6-1.3c-.4.3-1 .5-1.6.5-1.3 0-2.3-.9-2.7-2H.7v1.3C1.5 13.8 3.1 14.9 5 14.9z" fill="#34A853" />
+          <path d="M2.3 10.9c-.1-.3-.2-.6-.2-.9s.1-.6.2-.9V7.8H.7C.3 8.5.1 9.2.1 10s.2 1.5.6 2.2l1.6-1.3z" fill="#FBBC05" />
+          <path d="M5 7.1c.7 0 1.4.2 1.9.7l1.4-1.4C7.4 5.6 6.3 5.1 5 5.1c-1.9 0-3.5 1.1-4.3 2.7l1.6 1.3C2.7 8 3.7 7.1 5 7.1z" fill="#EA4335" />
+          <text x="13" y="13.5" fill="#5F6368" fontSize="9.5" fontWeight="700" fontFamily="Arial, sans-serif">Pay</text>
+        </svg>
+      </span>
+
+      {/* PhonePe */}
+      <span className="ap-logo-pill" title="PhonePe">
+        <svg viewBox="0 0 64 20" width="54" height="16" aria-label="PhonePe">
+          <circle cx="9" cy="10" r="8" fill="#5F259F" />
+          <text x="9" y="13.5" textAnchor="middle" fill="#FFFFFF" fontSize="10" fontWeight="700" fontFamily="Arial, sans-serif">पे</text>
+          <text x="20" y="13.5" fill="#5F259F" fontSize="8.5" fontWeight="700" fontFamily="Arial, sans-serif">PhonePe</text>
+        </svg>
+      </span>
+
+      {/* Paytm */}
+      <span className="ap-logo-pill" title="Paytm">
+        <svg viewBox="0 0 48 20" width="40" height="16" aria-label="Paytm">
+          <text x="2" y="13.8" fill="#002E6E" fontSize="10" fontWeight="800" fontFamily="Arial, sans-serif">Pay</text>
+          <text x="21" y="13.8" fill="#00BAF2" fontSize="10" fontWeight="800" fontFamily="Arial, sans-serif">tm</text>
+        </svg>
+      </span>
+
+      {/* UPI */}
+      <span className="ap-logo-pill" title="UPI">
+        <svg viewBox="0 0 42 20" width="34" height="16" aria-label="UPI">
+          <text x="2" y="13.5" fill="#4B5563" fontSize="10" fontWeight="800" fontStyle="italic" fontFamily="Arial, sans-serif">UPI</text>
+          <polygon points="27,5 32,10 27,15" fill="#FF7900" />
+          <polygon points="31,5 36,10 31,15" fill="#097969" />
+        </svg>
+      </span>
+
+      {/* VISA */}
+      <span className="ap-logo-pill" title="Visa">
+        <svg viewBox="0 0 40 20" width="34" height="16" aria-label="VISA">
+          <text x="20" y="14" textAnchor="middle" fill="#1A1F71" fontSize="11" fontWeight="900" fontStyle="italic" fontFamily="Arial, sans-serif">VISA</text>
+        </svg>
+      </span>
+
+      {/* Mastercard */}
+      <span className="ap-logo-pill" title="Mastercard">
+        <svg viewBox="0 0 32 20" width="28" height="16" aria-label="Mastercard">
+          <circle cx="12" cy="10" r="6.5" fill="#EB001B" />
+          <circle cx="20" cy="10" r="6.5" fill="#F79E1B" fillOpacity="0.88" />
+        </svg>
+      </span>
+
+      {/* RuPay */}
+      <span className="ap-logo-pill" title="RuPay">
+        <svg viewBox="0 0 50 20" width="42" height="16" aria-label="RuPay">
+          <text x="2" y="13.5" fill="#1D428A" fontSize="9.5" fontWeight="800" fontStyle="italic" fontFamily="Arial, sans-serif">RuPay</text>
+          <polygon points="39,6 44,10 39,14" fill="#FF6B00" />
+          <polygon points="42,6 47,10 42,14" fill="#138808" />
+        </svg>
+      </span>
+    </div>
+  </div>
+);

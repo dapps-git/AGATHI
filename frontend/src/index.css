@@ -289,10 +289,90 @@ textarea::placeholder {
   line-height: 1.7;
 }
 
+/* ===== Top Announcement Bar ===== */
+.top-announcement-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  background: #364f33;
+  color: #ffffff;
+  z-index: 1001;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.top-announcement-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+  padding-left: 100%;
+  animation: topMarquee 22s linear infinite;
+}
+
+.top-ann-dot {
+  opacity: 0.6;
+}
+
+@keyframes topMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* ===== Top Announcement Bar ===== */
+.top-announcement-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  background: #364f33;
+  color: #ffffff;
+  z-index: 1001;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.top-announcement-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 18px;
+  white-space: nowrap;
+  padding-left: 100%;
+  animation: topMarquee 22s linear infinite;
+}
+
+.top-ann-dot {
+  opacity: 0.6;
+}
+
+@keyframes topMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 /* ===== Navbar ===== */
 .navbar {
   position: fixed;
-  top: 0;
+  top: 30px;
   left: 0;
   width: 100%;
   z-index: 1000;
@@ -440,14 +520,15 @@ textarea::placeholder {
 .hero-mobile-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  background: #fff;
-  color: var(--primary-green);
-  border: 2px solid #fff;
-  border-radius: 100px;
-  padding: 13px 32px;
+  background: #364f33;
+  color: #ffffff;
+  border: 1.5px solid #364f33;
+  border-radius: 8px;
+  padding: 12px 24px;
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
@@ -462,8 +543,9 @@ textarea::placeholder {
 }
 
 .hero-mobile-btn--outline {
-  background: rgba(255, 255, 255, 0.92);
-  color: var(--primary-green);
+  background: #ffffff;
+  color: #166534;
+  border: 1.5px solid #166534;
 }
 
 .mobile-only {
@@ -6401,5 +6483,894 @@ select.status-select:focus {
 
   .order-page-container .district-search-input {
     padding-left: 36px !important;
+  }
+}
+
+
+/* ─── MRP Strikethrough + Lighter User-Side Price Typography ─────────────── */
+.product-price {
+  font-weight: 500 !important;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pd-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 1.25rem;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.price-mrp-strike {
+  text-decoration: line-through;
+  color: #6b7280;
+  font-weight: 400;
+  font-size: 0.92em;
+}
+
+.price-selling {
+  font-weight: 500;
+  color: #1e293b;
+}
+
+
+/* ─── Uploaded Certification Logos (GMP, AYUSH, Made in India) ────────────── */
+.trust-cert-badge-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+.trust-cert-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.trust-cert-logo-img--india {
+  transform: scale(1.22);
+  object-fit: cover;
+}
+
+/* ─── Storefront Trust & Security Highlights Strip ────────────────────────── */
+.trust-highlights-wrap {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.trust-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 16px 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.trust-hl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.trust-hl-link:hover .trust-hl-icon-box {
+  background: #e5eadf;
+}
+
+.trust-hl-icon-box {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: #f3f5ef;
+  color: #2f4f1e;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.trust-hl-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #111827;
+  line-height: 1.2;
+}
+
+.trust-hl-sub {
+  font-size: 0.74rem;
+  color: #6b7280;
+  line-height: 1.3;
+}
+
+.trust-security-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px 10px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.trust-sec-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: #2f4f1e;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.trust-sec-item span {
+  color: #1f2937;
+  line-height: 1.25;
+}
+
+/* ─── Order Confirmed Details Page ────────────────────────────────────────── */
+.order-confirmed-page {
+  background: #f8faf6;
+  min-height: 88vh;
+  padding: 96px 14px 56px;
+}
+
+.oc-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  padding: 28px 22px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+}
+
+.oc-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.oc-check-badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  background: #ecfdf5;
+  color: #15803d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oc-paid-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.oc-title {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0 0 6px;
+}
+
+.oc-subtitle {
+  font-size: 0.9rem;
+  color: #4b5563;
+  margin: 0;
+}
+
+.oc-delivery-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f3f7ee;
+  border: 1px solid #d5e2c8;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+}
+
+.oc-delivery-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #2f4f1e;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.oc-delivery-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #2f4f1e;
+}
+
+.oc-delivery-dates {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 2px 0;
+}
+
+.oc-delivery-note {
+  font-size: 0.8rem;
+  color: #4b5563;
+}
+
+.oc-timeline {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.oc-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: #6b7280;
+}
+
+.oc-step--done {
+  color: #166534;
+}
+
+.oc-step-dot {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.oc-step--done .oc-step-dot {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.oc-step-text {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+.oc-step-text strong {
+  color: #111827;
+  font-size: 0.8rem;
+}
+
+.oc-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.oc-meta-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.oc-meta-label {
+  font-size: 0.72rem;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.oc-meta-value {
+  font-size: 0.82rem;
+  color: #0f172a;
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.oc-section {
+  margin-bottom: 18px;
+}
+
+.oc-section-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #475569;
+  margin: 0 0 10px;
+}
+
+.oc-items-list {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.oc-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.oc-item-row:last-child {
+  border-bottom: none;
+}
+
+.oc-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.oc-item-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+.oc-item-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.oc-item-qty {
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.oc-item-price {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+}
+
+.oc-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 4px 0;
+  font-size: 0.96rem;
+  color: #111827;
+}
+
+.oc-address-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.oc-addr-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.oc-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.oc-wa-btn,
+.oc-home-btn {
+  flex: 1 1 200px;
+  justify-content: center;
+  padding: 12px 18px !important;
+  font-size: 0.92rem !important;
+}
+
+@media (max-width: 640px) {
+  .oc-card {
+    padding: 20px 14px;
+  }
+
+  .oc-timeline {
+    grid-template-columns: 1fr;
+  }
+
+  .oc-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ─── Checkout Top Trust Bar ──────────────────────────────────────────────── */
+.checkout-trust-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f3f7ee;
+  border: 1px solid #d5e2c8;
+  color: #2f4f1e;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.checkout-trust-top-bar .ctt-sep {
+  opacity: 0.45;
+}
+
+.top-ann-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkout-trust-top-bar {
+  flex-wrap: wrap;
+}
+
+.checkout-trust-top-bar .ctt-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.checkout-trust-top-bar .ctt-wa-link {
+  color: #166534;
+  text-decoration: underline;
+}
+
+
+/* ─── Full-Width Free Shipping Banner in Address Form ────────────────────── */
+.checkout-free-shipping-banner {
+  background: #364f33;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-top: 22px;
+  margin-bottom: 12px;
+  letter-spacing: 0.2px;
+}
+
+
+/* ─── Checkout Top Trust Bar ──────────────────────────────────────────────── */
+.checkout-trust-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #f3f7ee;
+  border: 1px solid #d5e2c8;
+  color: #2f4f1e;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.checkout-trust-top-bar .ctt-sep {
+  opacity: 0.45;
+}
+
+.top-ann-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.checkout-trust-top-bar {
+  flex-wrap: wrap;
+}
+
+.checkout-trust-top-bar .ctt-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.checkout-trust-top-bar .ctt-wa-link {
+  color: #166534;
+  text-decoration: underline;
+}
+
+
+/* ─── Full-Width Free Shipping Banner in Address Form ────────────────────── */
+.checkout-free-shipping-banner {
+  background: #364f33;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 9px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  margin-top: 22px;
+  margin-bottom: 12px;
+  letter-spacing: 0.2px;
+}
+
+
+/* ─── Accepted Payment App & Card Logos Strip ─────────────────────────────── */
+.accepted-payments-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  text-align: center;
+}
+
+.accepted-payments-caption {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.accepted-payments-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ap-logo-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 4px 7px;
+  height: 26px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+
+/* ─── Upgraded Cart Drawer Ribbon, Qty Badge & Recommended Strip ──────────── */
+.cart-trust-ribbon {
+  background: #5b7c2b;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 7px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cart-trust-ribbon span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cart-item-thumb-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.cart-item-qty-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cart-item-bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.cart-item-price-col {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cart-item-selling {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #111827;
+}
+
+.cart-item-mrp {
+  font-size: 0.82rem;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
+.cart-rec-section {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 6px solid #f1f5f9;
+}
+
+.cart-rec-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.cart-rec-strip {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+
+.cart-rec-card {
+  position: relative;
+  flex: 0 0 132px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cart-rec-off-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #111827;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.cart-rec-img {
+  width: 100%;
+  height: 92px;
+  object-fit: contain;
+  border-radius: 6px;
+  background: #fbfcf9;
+}
+
+.cart-rec-name {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #111827;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cart-rec-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.78rem;
+}
+
+.cart-rec-price {
+  font-weight: 600;
+  color: #111827;
+}
+
+.cart-rec-mrp {
+  color: #94a3b8;
+  text-decoration: line-through;
+  font-size: 0.72rem;
+}
+
+.cart-rec-add-btn {
+  margin-top: auto;
+  width: 100%;
+  border: 1px solid #364f33;
+  background: #f8faf6;
+  color: #364f33;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cart-rec-add-btn:hover {
+  background: #364f33;
+  color: #ffffff;
+}
+
+.cart-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: #4b5563;
+  margin-bottom: 5px;
+}
+
+.cart-discount-row span:last-child {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.cart-total-row--bold {
+  padding-top: 8px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.cart-total-row--bold .cart-total-label,
+.cart-total-row--bold .cart-total-amount {
+  font-weight: 700;
+  color: #111827;
+  font-size: 1rem;
+}
+
+
+/* ─── Mobile Hero Top Trust Text Overlay ──────────────────────────────────── */
+.hero-mobile-text-overlay {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hero-mobile-text-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    position: absolute;
+    top: 26px;
+    left: 16px;
+    right: 92px;
+    z-index: 3;
+    pointer-events: none;
+    text-align: left;
+  }
+
+  .hero-mobile-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.88);
+    color: #2f4f1e;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(47, 79, 30, 0.16);
+    margin-bottom: 8px;
+  }
+
+  .hero-mobile-heading {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.22;
+    color: #1f3613;
+    margin: 0 0 6px;
+  }
+
+  .hero-mobile-subtext {
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #4a5544;
+    margin: 0;
+  }
+}
+
+
+/* ─── Mobile Editorial Hero Layout ("Rooted in Ayurveda") ─────────────────── */
+@media (max-width: 768px) {
+  .hero-mobile-text-overlay {
+    top: 68px !important;
+    left: 16px !important;
+    right: 16px !important;
+    align-items: center !important;
+    text-align: center !important;
+    pointer-events: none !important;
+  }
+
+  .hero-mobile-heading {
+    font-family: Georgia, 'Times New Roman', serif !important;
+    font-size: 1.55rem !important;
+    font-weight: 500 !important;
+    line-height: 1.15 !important;
+    color: #264317 !important;
+    margin: 0 !important;
+  }
+
+  .hero-mobile-heading-italic {
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  .hero-mobile-divider {
+    width: 48px;
+    height: 1.5px;
+    background: #4d6b38;
+    margin: 7px auto;
+  }
+
+  .hero-mobile-subtext {
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    line-height: 1.3 !important;
+    color: #1f2937 !important;
+    margin: 0 !important;
   }
 }

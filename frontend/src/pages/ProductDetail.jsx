@@ -4,8 +4,7 @@ import { ArrowLeft, ShoppingBag, ShoppingCart, Check, ShieldCheck, Minus, Plus }
 import API from '../utils/api';
 import OrderModal from '../components/OrderModal';
 import AgadiChoornamShowcase from '../components/AgadiChoornamShowcase';
-import ProductReviews from '../components/ProductReviews';
-import { TrustCertificationBadges } from '../components/PaymentIcons';
+import { TrustCertificationBadges, TrustHighlightsStrip } from '../components/PaymentIcons';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
 
@@ -198,8 +197,11 @@ const ProductDetail = () => {
 
             {/* Price */}
             <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
-              <div style={{ fontSize: '1.35rem', fontWeight: '700', color: 'var(--primary-green)' }}>
-                Rs. {Number(product.price).toFixed(2)}
+              <div className="pd-price-row">
+                {product.mrp && Number(product.mrp) > Number(product.price) && (
+                  <span className="price-mrp-strike">Rs. {Number(product.mrp).toFixed(2)}</span>
+                )}
+                <span className="price-selling">Rs. {Number(product.price).toFixed(2)}</span>
               </div>
             </div>
 
@@ -243,7 +245,7 @@ const ProductDetail = () => {
               <span className="pd-buy-now-label">Buy it now</span>
             </button>
 
-            {/* GMP / AYUSH / Make in India Certifications */}
+            {/* GMP / AYUSH / Made in India Certifications */}
             <TrustCertificationBadges />
 
             {/* Description */}
@@ -283,8 +285,10 @@ const ProductDetail = () => {
         </div>
       )}
 
-      {/* Customer Reviews Section (all products) */}
-      <ProductReviews productId={product._id} />
+      {/* Fast Shipping, Handmade in Kerala, Help on WhatsApp + Secure Payments (Last Section) */}
+      <div className="container" style={{ maxWidth: '980px', padding: '0 16px 32px' }}>
+        <TrustHighlightsStrip />
+      </div>
 
       {/* Order Modal on Buy Now */}
       {showOrderModal && (

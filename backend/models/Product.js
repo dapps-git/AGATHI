@@ -16,6 +16,10 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Please add a product price'],
       default: 0.0,
     },
+    mrp: {
+      type: Number,
+      required: false,
+    },
     images: {
       type: [String],
       required: [true, 'Please add at least one product image'],

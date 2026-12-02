@@ -1,5 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
-import { X, ArrowRight, ArrowLeft, Send, CheckCircle, Search, CreditCard } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { X, ArrowRight, ArrowLeft, Send, CheckCircle, Search, CreditCard, Truck } from 'lucide-react';
+import { AcceptedPaymentsStrip } from './PaymentIcons';
 import { AuthContext } from '../context/AuthContext';
 import API from '../utils/api';
 import { Country, State, City } from 'country-state-city';
@@ -35,6 +37,7 @@ const KERALA_DISTRICTS = {
 
 const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, onClose }) => {
   const { user } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -492,16 +495,52 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
               onOrderSuccess();
             }
 
+            const confirmedOrderPayload = {
+              orderId: response.razorpay_order_id,
+              paymentId: response.razorpay_payment_id,
+              amount: orderData.amount / 100,
+              createdAt: new Date().toISOString(),
+              waUrl: url,
+              items: checkoutItems.map((i) => ({
+                _id: i._id,
+                name: i.name,
+                price: i.price,
+                quantity: i.quantity || 1,
+                image: i.image || i.images?.[0],
+              })),
+              customer: {
+                name: formData.name,
+                phone: formData.phone,
+                alternatePhone: formData.alternatePhone,
+                email: formData.email,
+                address: compositedAddress,
+                landmark: formData.landmark,
+                district: formData.district,
+                state: formData.state || 'Kerala',
+                pinCode: formData.pinCode,
+              },
+            };
+
+            try {
+              localStorage.setItem('agadi_last_order', JSON.stringify(confirmedOrderPayload));
+              const existingOrders = JSON.parse(localStorage.getItem('agadi_my_orders') || '[]');
+              const updatedOrders = [
+                confirmedOrderPayload,
+                ...(Array.isArray(existingOrders)
+                  ? existingOrders.filter((o) => o.orderId !== confirmedOrderPayload.orderId)
+                  : []),
+              ].slice(0, 20);
+              localStorage.setItem('agadi_my_orders', JSON.stringify(updatedOrders));
+            } catch {}
+
             setPaymentResult({
               paymentId: response.razorpay_payment_id,
               orderId: response.razorpay_order_id,
               amount: orderData.amount / 100,
             });
             setLoading(false);
-            setStep(3);
-
-            // Redirect paid order details to WhatsApp
-            window.location.href = url;
+            if (typeof onClose === 'function') onClose();
+            navigate('/order-confirmed', { state: { order: confirmedOrderPayload } });
           } catch (verifyErr) {
             setError(verifyErr.response?.data?.message || 'Payment verification failed. Please contact support.');
             setLoading(false);
@@ -568,6 +607,11 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
         </button>
 
         <div className="modal-body" style={{ padding: '20px 24px' }}>
+          <div className="checkout-free-shipping-banner">
+            <Truck size={18} strokeWidth={2.2} />
+            <span>Free Shipping On All Orders</span>
+          </div>
+
           {/* Header */}
           <div className="modal-header" style={{ marginBottom: '14px' }}>
             <h3 style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -998,6 +1042,8 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
                 <span>Continue to Summary</span>
                 <ArrowRight size={16} />
               </button>
+
+              <AcceptedPaymentsStrip />
             </div>
           )}
 

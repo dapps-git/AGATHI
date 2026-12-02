@@ -44,6 +44,7 @@ export const CartProvider = ({ children }) => {
           _id: product._id,
           name: product.name,
           price: Number(product.price),
+          mrp: product.mrp ? Number(product.mrp) : undefined,
           image: (product.images && product.images[0]) || '/images/product-pouch.webp',
           quantity: qty,
         },

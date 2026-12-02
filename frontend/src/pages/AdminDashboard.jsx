@@ -111,6 +111,7 @@ const AdminDashboard = () => {
   const [productSaving, setProductSaving] = useState(false);
   const [productForm, setProductForm] = useState({
     name: '',
+    mrp: '',
     price: '',
     description: '',
     benefits: '',
@@ -606,7 +607,7 @@ const AdminDashboard = () => {
 
   const openAddProductModal = () => {
     setEditingProduct(null);
-    setProductForm({ name: '', price: '', description: '', benefits: '' });
+    setProductForm({ name: '', mrp: '', price: '', description: '', benefits: '' });
     setMainImagePreview(null);
     setMainImageBase64('');
     setInnerImagePreview(null);
@@ -618,6 +619,7 @@ const AdminDashboard = () => {
     setEditingProduct(prod);
     setProductForm({
       name: prod.name,
+      mrp: prod.mrp || '',
       price: prod.price,
       description: prod.description,
       benefits: (prod.benefits || []).join(', '),
@@ -702,9 +704,16 @@ const AdminDashboard = () => {
 
     const finalImages = [finalMainImage, finalInnerImage];
 
+    const cleanMrp = productForm.mrp !== '' && productForm.mrp !== null && productForm.mrp !== undefined
+      ? (typeof productForm.mrp === 'string'
+          ? Number(productForm.mrp.replace(/[^0-9.]/g, ''))
+          : Number(productForm.mrp))
+      : '';
+
     const payload = {
       name: (productForm.name || '').trim(),
       price: cleanPrice,
+      mrp: cleanMrp && !isNaN(cleanMrp) && cleanMrp > 0 ? cleanMrp : '',
       description: (productForm.description || '').trim(),
       benefits: productForm.benefits ? productForm.benefits.split(',').map(b => b.trim()).filter(b => b !== '') : [],
     };
@@ -2620,9 +2629,15 @@ const AdminDashboard = () => {
                   <label htmlFor="prod-name">Product Name *</label>
                   <input type="text" id="prod-name" value={productForm.name} onChange={e => setProductForm({ ...productForm, name: e.target.value })} placeholder="e.g. Agadhi Choorna 500g" required />
                 </div>
-                <div className="form-group" style={{ marginBottom: '16px' }}>
-                  <label htmlFor="prod-price">Price (₹) *</label>
-                  <input type="number" id="prod-price" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: e.target.value })} placeholder="1250" required min="1" step="any" />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '16px' }}>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label htmlFor="prod-mrp">MRP / Original Price (₹)</label>
+                    <input type="number" id="prod-mrp" value={productForm.mrp} onChange={e => setProductForm({ ...productForm, mrp: e.target.value })} placeholder="e.g. 599 (optional)" min="0" step="any" />
+                  </div>
+                  <div className="form-group" style={{ marginBottom: 0 }}>
+                    <label htmlFor="prod-price">Discount / Selling Price (₹) *</label>
+                    <input type="number" id="prod-price" value={productForm.price} onChange={e => setProductForm({ ...productForm, price: e.target.value })} placeholder="e.g. 450" required min="1" step="any" />
+                  </div>
                 </div>
 
                 {/* Dual Image Upload: Main Image (Card) + Inner Image (Details Page) */}

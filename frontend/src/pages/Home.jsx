@@ -4,6 +4,7 @@ import { Phone, MessageSquare, MessageCircle, MapPin, Mail, ArrowRight, ShieldCh
 import API from '../utils/api';
 import ProductCard from '../components/ProductCard';
 import OrderModal from '../components/OrderModal';
+import { TrustHighlightsStrip } from '../components/PaymentIcons';
 import { AuthContext } from '../context/AuthContext';
 import reviewImages from '../utils/reviewImages';
 import CUSTOMER_VOICE_REVIEWS from '../utils/defaultVoiceReviews';
@@ -299,31 +300,43 @@ const Home = () => {
             fetchPriority="high"
             decoding="async"
           />
-          {/* Mobile-only: buttons overlaid at bottom of image */}
+          {/* Mobile-only: centered editorial hero text at top */}
+          <div className="hero-mobile-text-overlay">
+            <h1 className="hero-mobile-heading">
+              Rooted in <span className="hero-mobile-heading-italic">Ayurveda</span>
+            </h1>
+            <div className="hero-mobile-divider" />
+            <p className="hero-mobile-subtext">
+              Simple care, naturally inspired
+            </p>
+          </div>
+
+          {/* Mobile-only: buttons at bottom of hero section */}
           <div className="hero-mobile-cta">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                const element = document.getElementById('products');
-                if (element) window.scrollTo({ top: element.offsetTop - 80, behavior: 'smooth' });
-              }}
-              className="hero-mobile-btn"
-            >
-              <ShoppingCart size={16} />
-              <span>Order Now</span>
-            </button>
             <a
-              href="https://wa.me/919539416003?text=Hello,%20I'd%20like%20to%20get%20expert%20guidance%20on%20Agadi%20Choornam."
+              href="https://wa.me/919539416003?text=Hello,%20I'd%20like%20to%20get%20expert%20guidance%20on%20Agadi%20Naturals."
               target="_blank"
               rel="noopener noreferrer"
               onClick={(e) => e.stopPropagation()}
-              className="hero-mobile-btn hero-mobile-btn--outline"
+              className="hero-mobile-btn"
             >
               <svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366" style={{ flexShrink: 0 }}>
                 <path d="M17.472 14.382c-.301-.15-1.78-.878-2.056-.978-.275-.1-.476-.15-.676.15-.2.301-.776.978-.952 1.179-.175.2-.351.226-.652.075-.301-.15-1.27-.468-2.42-1.493-.895-.798-1.5-1.784-1.676-2.085-.175-.301-.019-.464.132-.614.135-.135.301-.351.451-.527.151-.175.2-.301.301-.501.1-.2.05-.376-.025-.526-.075-.15-.676-1.63-.927-2.233-.244-.588-.492-.508-.676-.517l-.577-.01c-.2 0-.526.075-.802.376-.275.301-1.052 1.028-1.052 2.508 0 1.48 1.077 2.909 1.227 3.109.151.2 2.12 3.238 5.137 4.542.718.311 1.278.497 1.715.636.721.23 1.378.197 1.897.12.578-.087 1.78-.727 2.03-1.43.25-.702.25-1.304.175-1.43-.075-.125-.275-.2-.576-.351m-5.467 7.424h-.008a9.88 9.88 0 0 1-5.033-1.378l-.361-.214-3.741.982.999-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.885-9.886 9.885m8.413-18.297A11.815 11.815 0 0 0 12.005 0C5.495 0 .16 5.335.157 11.847c0 2.08.542 4.11 1.571 5.903L0 24l6.417-1.684a11.8 11.8 0 0 0 5.584 1.411h.005c6.514 0 11.847-5.336 11.85-11.849 0-3.167-1.233-6.146-3.477-8.39" />
               </svg>
               <span>WhatsApp Support</span>
             </a>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                const element = document.getElementById('products');
+                if (element) window.scrollTo({ top: element.offsetTop - 80, behavior: 'smooth' });
+              }}
+              className="hero-mobile-btn hero-mobile-btn--outline"
+            >
+              <ShoppingCart size={15} />
+              <span>Shop Now</span>
+            </button>
           </div>
         </div>
 
@@ -429,6 +442,13 @@ const Home = () => {
               View All 10,000+ Customer Results &rarr;
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Store Trust & Security Strip */}
+      <section style={{ padding: '24px 16px', background: '#ffffff', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
+        <div className="container" style={{ maxWidth: '820px' }}>
+          <TrustHighlightsStrip />
         </div>
       </section>
 

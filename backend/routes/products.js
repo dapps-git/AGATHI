@@ -40,7 +40,7 @@ router.get('/', async (req, res) => {
     if (mongoose.connection.readyState === 1) {
       const query = Product.find({}).sort({ createdAt: -1 });
       if (isCard) {
-        query.select('name price description benefits images createdAt updatedAt').slice('images', 1);
+        query.select('name price mrp description benefits images createdAt updatedAt').slice('images', 1);
       }
       products = await query.lean();
     } else {
@@ -93,17 +93,21 @@ router.get('/:id', async (req, res) => {
 // @route   POST /api/products
 // @access  Private/Admin
 router.post('/', protect, admin, async (req, res) => {
-  const { name, price, description, images, benefits } = req.body;
+  const { name, price, mrp, description, images, benefits } = req.body;
 
   try {
     if (!name || !price || !description || !images || images.length === 0) {
       return res.status(400).json({ message: 'Name, price, description, and at least one image are required' });
     }
 
+    const cleanMrp = mrp !== undefined && mrp !== '' && mrp !== null ? Number(mrp) : undefined;
+    const validMrp = cleanMrp && !isNaN(cleanMrp) && cleanMrp > 0 ? cleanMrp : undefined;
+
     if (mongoose.connection.readyState === 1) {
       const product = new Product({
         name,
         price,
+        ...(validMrp !== undefined ? { mrp: validMrp } : {}),
         description,
         images,
         benefits: benefits || [],
@@ -117,6 +121,7 @@ router.post('/', protect, admin, async (req, res) => {
         _id: 'prod-' + Date.now(),
         name,
         price: Number(price),
+        ...(validMrp !== undefined ? { mrp: validMrp } : {}),
         description,
         images,
         benefits: benefits || [],
@@ -137,7 +142,7 @@ router.post('/', protect, admin, async (req, res) => {
 // @route   PUT /api/products/:id
 // @access  Private/Admin
 router.put('/:id', protect, admin, async (req, res) => {
-  const { name, price, description, images, benefits } = req.body;
+  const { name, price, mrp, description, images, benefits } = req.body;
 
   try {
     if (mongoose.connection.readyState === 1) {
@@ -148,6 +153,16 @@ router.put('/:id', protect, admin, async (req, res) => {
           const cleanPrice = typeof price === 'string' ? Number(price.replace(/[^0-9.]/g, '')) : Number(price);
           if (!isNaN(cleanPrice)) {
             product.price = cleanPrice;
+          }
+        }
+        if (mrp !== undefined) {
+          if (mrp === '' || mrp === null || Number(mrp) <= 0) {
+            product.mrp = undefined;
+          } else {
+            const cleanMrp = typeof mrp === 'string' ? Number(mrp.replace(/[^0-9.]/g, '')) : Number(mrp);
+            if (!isNaN(cleanMrp) && cleanMrp > 0) {
+              product.mrp = cleanMrp;
+            }
           }
         }
         if (description) product.description = description;
@@ -172,10 +187,17 @@ router.put('/:id', protect, admin, async (req, res) => {
           ? (typeof price === 'string' ? Number(price.replace(/[^0-9.]/g, '')) : Number(price))
           : db.products[productIndex].price;
 
+        const cleanMrp = mrp !== undefined
+          ? (mrp === '' || mrp === null || Number(mrp) <= 0
+              ? undefined
+              : Number(String(mrp).replace(/[^0-9.]/g, '')))
+          : db.products[productIndex].mrp;
+
         db.products[productIndex] = {
           ...db.products[productIndex],
           name: name || db.products[productIndex].name,
           price: !isNaN(cleanPrice) ? cleanPrice : db.products[productIndex].price,
+          mrp: cleanMrp && !isNaN(cleanMrp) && cleanMrp > 0 ? cleanMrp : undefined,
           description: description || db.products[productIndex].description,
           images: (images && Array.isArray(images) && images.length > 0) ? images : db.products[productIndex].images,
           benefits: benefits !== undefined ? benefits : db.products[productIndex].benefits,
