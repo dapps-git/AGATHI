@@ -86,10 +86,10 @@ const markOrderAsPaid = async ({ razorpayOrderId, razorpayPaymentId }) => {
 // @route   POST /api/create-order
 // @access  Public
 router.post('/create-order', async (req, res) => {
-  const { productId, quantity = 1, currency = 'INR', receipt, customerDetails } = req.body;
+  const { productId, productName, quantity = 1, currency = 'INR', receipt, customerDetails } = req.body;
 
   const qty = Number(quantity);
-  if (!productId || !Number.isInteger(qty) || qty < 1) {
+  if ((!productId && !productName) || !Number.isInteger(qty) || qty < 1) {
     return res.status(400).json({
       message: 'Valid productId and quantity (>= 1) are required',
     });
@@ -97,16 +97,29 @@ router.post('/create-order', async (req, res) => {
 
   let product = null;
   const isFallbackId = typeof productId === 'string' && productId.startsWith('prod-');
+  const trimmedName = typeof productName === 'string' ? productName.trim() : '';
 
-  if (mongoose.connection.readyState !== 1 || isFallbackId) {
-    const db = getFallbackDb();
-    product = db.products.find((p) => p._id === productId);
-  } else {
+  if (mongoose.connection.readyState === 1 && !isFallbackId && productId) {
     try {
-      product = await Product.findById(productId);
+      product = await Product.findById(productId).lean();
     } catch {
-      return res.status(404).json({ message: 'Product not found' });
+      product = null;
     }
+    if (!product && trimmedName) {
+      try {
+        product = await Product.findOne({ name: trimmedName }).lean();
+      } catch {
+        product = null;
+      }
+    }
+  }
+
+  if (!product) {
+    const db = getFallbackDb();
+    const list = db.products || [];
+    product =
+      (productId ? list.find((p) => p._id === productId) : null) ||
+      (trimmedName ? list.find((p) => p.name?.toLowerCase() === trimmedName.toLowerCase()) : null);
   }
 
   if (!product) {

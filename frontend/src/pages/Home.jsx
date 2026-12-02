@@ -7,7 +7,6 @@ import OrderModal from '../components/OrderModal';
 import { AuthContext } from '../context/AuthContext';
 import reviewImages from '../utils/reviewImages';
 import CUSTOMER_VOICE_REVIEWS from '../utils/defaultVoiceReviews';
-import DEFAULT_PRODUCTS from '../utils/defaultProducts';
 import { getDynamicReviews, isBrokenReviewUrl } from '../utils/reviewStorage';
 
 const getReviewImgSrc = (img) => {
@@ -46,7 +45,7 @@ const getInitialProducts = () => {
       }
     }
   } catch (e) {}
-  return DEFAULT_PRODUCTS;
+  return [];
 };
 
 let memoryProducts = getInitialProducts();
@@ -131,7 +130,16 @@ const Home = () => {
         setLoading(true);
       }
       try {
-        const { data } = await API.get('/products');
+        let data = null;
+        if (window.__AGADI_PRODUCTS_PREFETCH__) {
+          const prefetchPromise = window.__AGADI_PRODUCTS_PREFETCH__;
+          window.__AGADI_PRODUCTS_PREFETCH__ = null;
+          data = await prefetchPromise;
+        }
+        if (!Array.isArray(data) || data.length === 0) {
+          const res = await API.get('/products?card=1');
+          data = res.data;
+        }
         const isOldFallback =
           Array.isArray(data) &&
           data.length === 1 &&

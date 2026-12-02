@@ -355,6 +355,7 @@ const OrderModal = ({ product, onClose }) => {
     try {
       const { data: orderData } = await API.post('/create-order', {
         productId: product._id,
+        productName: product.name,
         quantity,
         currency: 'INR',
         receipt: `agadi_${Date.now()}`,

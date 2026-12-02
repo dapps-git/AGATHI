@@ -16,9 +16,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <!-- Preload Hero Banner Images for Instant Rendering -->
+  <!-- Preconnect to API backend & Preload Hero Banner Images -->
+  <link rel="preconnect" href="https://tweaki.pw" crossorigin>
   <link rel="preload" as="image" href="/images/hero-banner.webp" type="image/webp" media="(min-width: 769px)" />
   <link rel="preload" as="image" href="/images/mobilehero.jpg" type="image/jpeg" media="(max-width: 768px)" />
+  <script>
+    if (location.hostname.indexOf('agadinaturals.com') !== -1 || location.hostname.indexOf('agadichoornam.com') !== -1) {
+      window.__AGADI_PRODUCTS_PREFETCH__ = fetch('https://tweaki.pw/agadi/api/products?card=1')
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    }
+  </script>
 </head>
 
 <body>

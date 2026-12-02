@@ -6,18 +6,58 @@ import { getFallbackDb, saveFallbackDb } from '../utils/dbFallback.js';
 
 const router = express.Router();
 
+const CACHE_TTL_MS = 60 * 1000;
+let productsCache = { full: null, card: null, expiresAt: 0 };
+
+const invalidateProductsCache = () => {
+  productsCache = { full: null, card: null, expiresAt: 0 };
+};
+
+const toCardShape = (products) =>
+  products.map((p) => ({
+    ...p,
+    images: Array.isArray(p.images) && p.images.length > 0 ? [p.images[0]] : [],
+  }));
+
 // @desc    Fetch all products
 // @route   GET /api/products
 // @access  Public
 router.get('/', async (req, res) => {
   try {
+    const isCard = req.query.card === '1';
+    const now = Date.now();
+
+    if (now < productsCache.expiresAt) {
+      if (isCard && productsCache.card) {
+        return res.json(productsCache.card);
+      }
+      if (!isCard && productsCache.full) {
+        return res.json(productsCache.full);
+      }
+    }
+
+    let products;
     if (mongoose.connection.readyState === 1) {
-      const products = await Product.find({}).sort({ createdAt: -1 }).lean();
-      res.json(products);
+      const query = Product.find({}).sort({ createdAt: -1 });
+      if (isCard) {
+        query.select('name price description benefits images createdAt updatedAt').slice('images', 1);
+      }
+      products = await query.lean();
     } else {
       const db = getFallbackDb();
-      res.json(db.products || []);
+      const list = db.products || [];
+      products = isCard ? toCardShape(list) : list;
     }
+
+    if (isCard) {
+      productsCache.card = products;
+    } else {
+      productsCache.full = products;
+      productsCache.card = toCardShape(products);
+    }
+    productsCache.expiresAt = now + CACHE_TTL_MS;
+
+    res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
@@ -69,6 +109,7 @@ router.post('/', protect, admin, async (req, res) => {
         benefits: benefits || [],
       });
       const createdProduct = await product.save();
+      invalidateProductsCache();
       res.status(201).json(createdProduct);
     } else {
       const db = getFallbackDb();
@@ -84,6 +125,7 @@ router.post('/', protect, admin, async (req, res) => {
       };
       db.products.push(newProduct);
       saveFallbackDb(db);
+      invalidateProductsCache();
       res.status(201).json(newProduct);
     }
   } catch (error) {
@@ -117,6 +159,7 @@ router.put('/:id', protect, admin, async (req, res) => {
         }
 
         const updatedProduct = await product.save();
+        invalidateProductsCache();
         res.json(updatedProduct);
       } else {
         res.status(404).json({ message: 'Product not found' });
@@ -139,6 +182,7 @@ router.put('/:id', protect, admin, async (req, res) => {
           updatedAt: new Date().toISOString()
         };
         saveFallbackDb(db);
+        invalidateProductsCache();
         res.json(db.products[productIndex]);
       } else {
         res.status(404).json({ message: 'Product not found' });
@@ -158,6 +202,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
       const product = await Product.findById(req.params.id);
       if (product) {
         await Product.deleteOne({ _id: req.params.id });
+        invalidateProductsCache();
         res.json({ message: 'Product removed' });
       } else {
         res.status(404).json({ message: 'Product not found' });
@@ -168,6 +213,7 @@ router.delete('/:id', protect, admin, async (req, res) => {
       if (productIndex !== -1) {
         db.products.splice(productIndex, 1);
         saveFallbackDb(db);
+        invalidateProductsCache();
         res.json({ message: 'Product removed' });
       } else {
         res.status(404).json({ message: 'Product not found' });
