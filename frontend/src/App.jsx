@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, Suspense, lazy } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -9,15 +9,16 @@ import Navbar from './components/Navbar';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import Results from './pages/Results';
-import Policies from './pages/Policies';
-import Enquiry from './pages/Enquiry';
-import ProductDetail from './pages/ProductDetail';
-import OrderConfirmed from './pages/OrderConfirmed';
 
-// Admin Components & Pages (completely separate)
-import AdminLogin from './pages/AdminLogin';
-import AdminDashboard from './pages/AdminDashboard';
+const Results = lazy(() => import('./pages/Results'));
+const Policies = lazy(() => import('./pages/Policies'));
+const Enquiry = lazy(() => import('./pages/Enquiry'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail'));
+const OrderConfirmed = lazy(() => import('./pages/OrderConfirmed'));
+
+// Admin Components & Pages (lazy-loaded so storefront stays lightweight)
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const AdminDashboard = lazy(() => import('./pages/AdminDashboard'));
 
 // ─── Admin Route Guard (uses AdminAuthContext, NOT AuthContext) ───────────────
 const AdminRoute = ({ children }) => {
@@ -80,22 +81,24 @@ function PublicAppContent() {
       {!hideLayout && <Navbar />}
       {!hideLayout && <CartDrawer />}
       <main style={{ flexGrow: 1 }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/enquiry" element={<Enquiry />} />
-          <Route path="/product/:id" element={<ProductDetail />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
-          <Route path="/order-confirmed" element={<OrderConfirmed />} />
-          <Route path="/orders" element={<OrderConfirmed showAllOrders={true} />} />
-          <Route path="/results" element={<Results />} />
-          <Route path="/policies" element={<Policies />} />
-          <Route path="/privacy-policy" element={<Policies />} />
-          <Route path="/terms-and-conditions" element={<Policies />} />
-          <Route path="/refund-policy" element={<Policies />} />
-          <Route path="/shipping-policy" element={<Policies />} />
-          {/* Catch-all → home */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<div style={{ minHeight: '60vh' }} />}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/enquiry" element={<Enquiry />} />
+            <Route path="/product/:id" element={<ProductDetail />} />
+            <Route path="/products/:id" element={<ProductDetail />} />
+            <Route path="/order-confirmed" element={<OrderConfirmed />} />
+            <Route path="/orders" element={<OrderConfirmed showAllOrders={true} />} />
+            <Route path="/results" element={<Results />} />
+            <Route path="/policies" element={<Policies />} />
+            <Route path="/privacy-policy" element={<Policies />} />
+            <Route path="/terms-and-conditions" element={<Policies />} />
+            <Route path="/refund-policy" element={<Policies />} />
+            <Route path="/shipping-policy" element={<Policies />} />
+            {/* Catch-all → home */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </main>
       {!hideLayout && <Footer />}
     </div>
@@ -105,19 +108,21 @@ function PublicAppContent() {
 // ─── Admin App Layout (uses AdminAuthContext, no public navbar/footer) ────────
 function AdminAppContent() {
   return (
-    <Routes>
-      <Route path="/admin-login" element={<AdminLogin />} />
-      <Route
-        path="/admin"
-        element={
-          <AdminRoute>
-            <AdminDashboard />
-          </AdminRoute>
-        }
-      />
-      {/* Redirect unknown admin paths back to admin login */}
-      <Route path="*" element={<Navigate to="/admin-login" replace />} />
-    </Routes>
+    <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', color: '#2F4F1E' }}>Loading...</div>}>
+      <Routes>
+        <Route path="/admin-login" element={<AdminLogin />} />
+        <Route
+          path="/admin"
+          element={
+            <AdminRoute>
+              <AdminDashboard />
+            </AdminRoute>
+          }
+        />
+        {/* Redirect unknown admin paths back to admin login */}
+        <Route path="*" element={<Navigate to="/admin-login" replace />} />
+      </Routes>
+    </Suspense>
   );
 }
 

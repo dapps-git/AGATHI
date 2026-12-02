@@ -1,12 +1,13 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import connectDB from '../config/db.js';
 import Product from '../models/Product.js';
 import { protect, admin } from '../middleware/auth.js';
 import { getFallbackDb, saveFallbackDb } from '../utils/dbFallback.js';
 
 const router = express.Router();
 
-const CACHE_TTL_MS = 60 * 1000;
+const CACHE_TTL_MS = 5 * 60 * 1000;
 let productsCache = { full: null, card: null, expiresAt: 0 };
 
 const invalidateProductsCache = () => {
@@ -36,6 +37,10 @@ router.get('/', async (req, res) => {
       }
     }
 
+    if (mongoose.connection.readyState !== 1) {
+      await connectDB();
+    }
+
     let products;
     if (mongoose.connection.readyState === 1) {
       const query = Product.find({}).sort({ createdAt: -1 });
@@ -43,20 +48,22 @@ router.get('/', async (req, res) => {
         query.select('name price mrp description benefits images createdAt updatedAt').slice('images', 1);
       }
       products = await query.lean();
+
+      // Only cache real MongoDB results (never cache fallback DB on cold start)
+      if (isCard) {
+        productsCache.card = products;
+      } else {
+        productsCache.full = products;
+        productsCache.card = toCardShape(products);
+      }
+      productsCache.expiresAt = now + CACHE_TTL_MS;
     } else {
       const db = getFallbackDb();
       const list = db.products || [];
       products = isCard ? toCardShape(list) : list;
     }
 
-    if (isCard) {
-      productsCache.card = products;
-    } else {
-      productsCache.full = products;
-      productsCache.card = toCardShape(products);
-    }
-    productsCache.expiresAt = now + CACHE_TTL_MS;
-
+    res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });

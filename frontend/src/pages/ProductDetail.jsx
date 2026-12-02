@@ -1,12 +1,12 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect, useContext, Suspense, lazy } from 'react';
 import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, ShoppingCart, Check, ShieldCheck, Minus, Plus } from 'lucide-react';
 import API from '../utils/api';
-import OrderModal from '../components/OrderModal';
 import AgadiChoornamShowcase from '../components/AgadiChoornamShowcase';
 import { TrustCertificationBadges, TrustHighlightsStrip } from '../components/PaymentIcons';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
+const OrderModal = lazy(() => import('../components/OrderModal'));
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -292,11 +292,13 @@ const ProductDetail = () => {
 
       {/* Order Modal on Buy Now */}
       {showOrderModal && (
-        <OrderModal
-          product={product}
-          initialQuantity={quantity}
-          onClose={() => setShowOrderModal(false)}
-        />
+        <Suspense fallback={null}>
+          <OrderModal
+            product={product}
+            initialQuantity={quantity}
+            onClose={() => setShowOrderModal(false)}
+          />
+        </Suspense>
       )}
 
       {/* Responsive Grid CSS for Product Detail */}

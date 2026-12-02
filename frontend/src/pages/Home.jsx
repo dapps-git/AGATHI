@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useCallback, useContext, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useContext, useRef, Suspense, lazy } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Phone, MessageSquare, MessageCircle, MapPin, Mail, ArrowRight, ShieldCheck, Dumbbell, Apple, UtensilsCrossed, Star, X, Leaf, Users2, Users, Video, Stethoscope, Mic, Play, Pause, TrendingUp, Sun, Moon, Volume2, ShoppingCart } from 'lucide-react';
 import API from '../utils/api';
 import ProductCard from '../components/ProductCard';
-import OrderModal from '../components/OrderModal';
 import { TrustHighlightsStrip } from '../components/PaymentIcons';
+const OrderModal = lazy(() => import('../components/OrderModal'));
 import { AuthContext } from '../context/AuthContext';
 import reviewImages from '../utils/reviewImages';
 import CUSTOMER_VOICE_REVIEWS from '../utils/defaultVoiceReviews';
@@ -564,7 +564,9 @@ const Home = () => {
 
       {/* Order Modal */}
       {selectedProduct && (
-        <OrderModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
+        <Suspense fallback={null}>
+          <OrderModal product={selectedProduct} onClose={() => setSelectedProduct(null)} />
+        </Suspense>
       )}
 
       {/* Lightbox Modal */}

@@ -1,9 +1,9 @@
-import React, { useContext, useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect, Suspense, lazy } from 'react';
 import { X, Trash2, ShoppingBag, Minus, Plus, ChevronRight, Check } from 'lucide-react';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
 import API from '../utils/api';
-import OrderModal from './OrderModal';
+const OrderModal = lazy(() => import('./OrderModal'));
 
 const CartDrawer = () => {
   const {
@@ -245,14 +245,16 @@ const CartDrawer = () => {
       )}
 
       {showCheckoutModal && (
-        <OrderModal
-          cartItems={cartItems}
-          user={user}
-          onOrderSuccess={() => {
-            clearCart();
-          }}
-          onClose={() => setShowCheckoutModal(false)}
-        />
+        <Suspense fallback={null}>
+          <OrderModal
+            cartItems={cartItems}
+            user={user}
+            onOrderSuccess={() => {
+              clearCart();
+            }}
+            onClose={() => setShowCheckoutModal(false)}
+          />
+        </Suspense>
       )}
     </>
   );
