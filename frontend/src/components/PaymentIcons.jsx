@@ -7,12 +7,7 @@ export const UpiAppBadges = () => (
     <span className="upi-badge-circle upi-badge-paytm">Paytm</span>
     <span className="upi-badge-circle upi-badge-phonepe">पे</span>
     <span className="upi-badge-circle upi-badge-gpay">
-      <svg viewBox="0 0 24 24" width="12" height="12" aria-label="Google Pay">
-        <path d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.9h5.5c-.2 1.3-1 2.4-2.1 3.1v2.6h3.4c2-1.8 3-4.5 3-7.6z" fill="#4285F4" />
-        <path d="M12 22c2.8 0 5.1-.9 6.8-2.5l-3.4-2.6c-.9.6-2.1 1-3.4 1-2.6 0-4.8-1.8-5.6-4.2H2.9v2.7C4.6 19.8 8 22 12 22z" fill="#34A853" />
-        <path d="M6.4 13.7c-.2-.6-.3-1.1-.3-1.7s.1-1.2.3-1.7V7.6H2.9C2.3 8.9 2 10.4 2 12s.3 3.1.9 4.4l3.5-2.7z" fill="#FBBC05" />
-        <path d="M12 6.1c1.5 0 2.9.5 3.9 1.5l2.9-2.9C17.1 3 14.8 2 12 2 8 2 4.6 4.2 2.9 7.6l3.5 2.7c.8-2.4 3-4.2 5.6-4.2z" fill="#EA4335" />
-      </svg>
+      <img src="/images/badges/gpay-icon.png" alt="GPay" className="upi-gpay-img" />
     </span>
   </span>
 );

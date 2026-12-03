@@ -71,6 +71,10 @@ const ProductDetail = () => {
     };
 
     fetchProduct();
+    const preloadTimer = setTimeout(() => {
+      import('../components/OrderModal').catch(() => {});
+    }, 1200);
+    return () => clearTimeout(preloadTimer);
   }, [id]);
 
   const handleBuyNow = () => {
@@ -292,7 +296,15 @@ const ProductDetail = () => {
 
       {/* Order Modal on Buy Now */}
       {showOrderModal && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="modal-overlay order-page-overlay">
+              <div className="modal-container order-page-container" style={{ maxWidth: '540px', padding: '40px 24px', textAlign: 'center', color: '#2F4F1E', fontWeight: 600 }}>
+                Opening checkout...
+              </div>
+            </div>
+          }
+        >
           <OrderModal
             product={product}
             initialQuantity={quantity}

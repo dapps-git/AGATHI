@@ -247,7 +247,15 @@ const CartDrawer = () => {
       )}
 
       {showCheckoutModal && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div className="modal-overlay order-page-overlay">
+              <div className="modal-container order-page-container" style={{ maxWidth: '540px', padding: '40px 24px', textAlign: 'center', color: '#2F4F1E', fontWeight: 600 }}>
+                Opening checkout...
+              </div>
+            </div>
+          }
+        >
           <OrderModal
             cartItems={cartItems}
             user={user}
