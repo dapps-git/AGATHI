@@ -462,7 +462,7 @@ const Home = () => {
             </p>
           </div>
 
-          <div className="contact-grid">
+          <div className="contact-grid" style={{ gridTemplateColumns: '1fr', maxWidth: '680px', margin: '0 auto' }}>
             <div className="contact-info">
               <a href="https://wa.me/919539416003?text=Hello,%20I'd%20like%20to%20place%20an%20order%20for%20Agadi%20Choornam." target="_blank" rel="noopener noreferrer" className="contact-card">
                 <div className="contact-icon-wrapper" style={{ color: '#25D366' }}>
@@ -504,54 +504,6 @@ const Home = () => {
                   </p>
                 </div>
               </div>
-            </div>
-
-            <div className="contact-form-container">
-              <h3>Drop Us a Message</h3>
-              {contactSuccess && (
-                <div className="alert alert-success">Your message has been sent successfully. We will get back to you soon!</div>
-              )}
-              <form onSubmit={handleContactSubmit}>
-                <div className="form-group">
-                  <label htmlFor="contact-name">Your Name</label>
-                  <input
-                    type="text"
-                    id="contact-name"
-                    name="name"
-                    value={contactForm.name}
-                    onChange={handleContactChange}
-                    placeholder="Enter your name"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="contact-email">Email Address (Optional)</label>
-                  <input
-                    type="email"
-                    id="contact-email"
-                    name="email"
-                    value={contactForm.email}
-                    onChange={handleContactChange}
-                    placeholder="name@example.com"
-                  />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="contact-message">Message</label>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    value={contactForm.message}
-                    onChange={handleContactChange}
-                    placeholder="Tell us what you need..."
-                    rows={4}
-                    style={{ resize: 'none' }}
-                    required
-                  />
-                </div>
-                <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                  Send Message
-                </button>
-              </form>
             </div>
           </div>
         </div>
