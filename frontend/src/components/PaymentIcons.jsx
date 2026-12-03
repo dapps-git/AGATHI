@@ -58,7 +58,7 @@ export const TrustHighlightsStrip = () => (
           <Truck size={22} strokeWidth={1.8} />
         </div>
         <div className="trust-hl-title">Fast Shipping</div>
-        <div className="trust-hl-sub">Dispatched in 1–2 days</div>
+        <div className="trust-hl-sub">Ready to Dispatch</div>
       </div>
 
       <div className="trust-hl-item">

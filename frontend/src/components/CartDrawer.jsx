@@ -89,7 +89,7 @@ const CartDrawer = () => {
             {/* Green Trust Highlight Bar */}
             <div className="cart-trust-ribbon">
               <span><Check size={13} /> Free Shipping</span>
-              <span><Check size={13} /> Dispatched in 2 Days</span>
+              <span><Check size={13} /> Ready to Dispatch</span>
               <span><Check size={13} /> COD via WhatsApp</span>
             </div>
 

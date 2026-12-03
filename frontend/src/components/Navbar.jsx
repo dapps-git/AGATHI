@@ -67,7 +67,7 @@ const Navbar = () => {
           <span className="top-ann-dot">•</span>
           <span className="top-ann-item"><ShieldCheck size={13} /> 100% Secured Payment</span>
           <span className="top-ann-dot">•</span>
-          <span className="top-ann-item"><Zap size={13} /> Dispatched in 2 Days</span>
+          <span className="top-ann-item"><Zap size={13} /> Ready to Dispatch</span>
           <span className="top-ann-dot">•</span>
           <span className="top-ann-item"><Truck size={13} /> All India Delivery</span>
           <span className="top-ann-dot">•</span>
@@ -75,7 +75,7 @@ const Navbar = () => {
           <span className="top-ann-dot">•</span>
           <span className="top-ann-item"><ShieldCheck size={13} /> 100% Secured Payment</span>
           <span className="top-ann-dot">•</span>
-          <span className="top-ann-item"><Zap size={13} /> Dispatched in 2 Days</span>
+          <span className="top-ann-item"><Zap size={13} /> Ready to Dispatch</span>
         </div>
       </div>
 
