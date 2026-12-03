@@ -5868,16 +5868,16 @@ select.status-select:focus {
 }
 
 .upi-badge-circle {
-  width: 24px;
-  height: 24px;
+  width: 19px;
+  height: 19px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.56rem;
+  font-size: 0.48rem;
   font-weight: 800;
   border: 1.5px solid #ffffff;
-  margin-left: -6px;
+  margin-left: -5px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
 }
 
@@ -5888,19 +5888,19 @@ select.status-select:focus {
 .upi-badge-paytm {
   background: #ffffff;
   color: #002970;
-  font-size: 0.48rem;
+  font-size: 0.38rem;
 }
 
 .upi-badge-phonepe {
   background: #5f259f;
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.62rem;
 }
 
 .upi-badge-gpay {
   background: #ffffff;
   color: #1a73e8;
-  font-size: 0.68rem;
+  font-size: 0.58rem;
 }
 
 .card-badges-group {

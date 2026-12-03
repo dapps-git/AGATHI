@@ -3,7 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, ShoppingBag, ShoppingCart, Check, ShieldCheck, Minus, Plus } from 'lucide-react';
 import API from '../utils/api';
 import AgadiChoornamShowcase from '../components/AgadiChoornamShowcase';
-import { TrustCertificationBadges, TrustHighlightsStrip } from '../components/PaymentIcons';
+import { TrustCertificationBadges, TrustHighlightsStrip, UpiAppBadges } from '../components/PaymentIcons';
 import { AuthContext } from '../context/AuthContext';
 import { CartContext } from '../context/CartContext';
 const OrderModal = lazy(() => import('../components/OrderModal'));
@@ -241,7 +241,7 @@ const ProductDetail = () => {
               onClick={handleBuyNow}
               className="pd-buy-now-btn"
             >
-              <ShoppingBag size={18} />
+              <UpiAppBadges />
               <span className="pd-buy-now-label">Buy it now</span>
             </button>
 

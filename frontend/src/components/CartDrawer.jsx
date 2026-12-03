@@ -2,6 +2,7 @@ import React, { useContext, useState, useEffect, Suspense, lazy } from 'react';
 import { X, Trash2, ShoppingBag, Minus, Plus, ChevronRight, Check } from 'lucide-react';
 import { CartContext } from '../context/CartContext';
 import { AuthContext } from '../context/AuthContext';
+import { UpiAppBadges } from './PaymentIcons';
 import API from '../utils/api';
 const OrderModal = lazy(() => import('./OrderModal'));
 
@@ -235,6 +236,7 @@ const CartDrawer = () => {
                   className="cart-checkout-btn"
                   onClick={handleCheckout}
                 >
+                  <UpiAppBadges />
                   <span className="cart-checkout-label">CHECKOUT</span>
                   <ChevronRight size={18} />
                 </button>
