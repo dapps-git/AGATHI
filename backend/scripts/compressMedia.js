@@ -17,13 +17,15 @@ function safeReplace(tempPath, destPath) {
   fs.unlinkSync(tempPath);
 }
 
-// 1. Compress Video: WhatsApp Video 2026-07-29 at 3.56.51 PM.mp4
+// 1. mCompress 
+// 
+Video: WhatsApp Video 2026-07 - 29 at 3.56.51 PM.mp4
 const videoFile = path.join(publicImagesDir, 'WhatsApp Video 2026-07-29 at 3.56.51 PM.mp4');
 if (fs.existsSync(videoFile)) {
   const statBefore = fs.statSync(videoFile).size;
   console.log(`Compressing Video (${(statBefore / (1024 * 1024)).toFixed(2)} MB)...`);
   const tempOut = path.join(publicImagesDir, 'temp_video_compressed.mp4');
-  
+
   // CRF 31, 540p max width, AAC 48k mono audio for maximum compression
   execFileSync(ffmpegPath, [
     '-y',
@@ -50,7 +52,7 @@ if (fs.existsSync(audioMp4File)) {
   const statBefore = fs.statSync(audioMp4File).size;
   console.log(`Compressing Audio MP4 (${(statBefore / (1024 * 1024)).toFixed(2)} MB)...`);
   const tempOut = path.join(publicImagesDir, 'temp_audio_compressed.mp4');
-  
+
   execFileSync(ffmpegPath, [
     '-y',
     '-i', audioMp4File,
@@ -72,7 +74,7 @@ if (fs.existsSync(enquiryAudio)) {
   const statBefore = fs.statSync(enquiryAudio).size;
   console.log(`Compressing enquiry-audio.mp3 (${(statBefore / (1024 * 1024)).toFixed(2)} MB)...`);
   const tempOut = path.join(publicImagesDir, 'temp_enquiry_compressed.mp3');
-  
+
   execFileSync(ffmpegPath, [
     '-y',
     '-i', enquiryAudio,

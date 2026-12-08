@@ -1,6 +1,6 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Menu, X, ShoppingBag, Search, Package, Truck, ShieldCheck, Zap, MessageCircle } from 'lucide-react';
+import { Menu, X, ShoppingBag, Package, Truck, ShieldCheck, Zap, MessageCircle } from 'lucide-react';
 import { CartContext } from '../context/CartContext';
 
 const Navbar = () => {
@@ -81,7 +81,7 @@ const Navbar = () => {
 
       <nav className={`navbar ${isTransparent ? 'navbar--transparent' : 'navbar--solid'}`}>
       <div className="container nav-container">
-        {/* Mobile Left Controls: Hamburger + Search/Shop */}
+        {/* Mobile Left Controls: Hamburger */}
         <div className="nav-mobile-left">
           <button
             className={`hamburger ${isOpen ? 'open' : ''}`}
@@ -90,14 +90,6 @@ const Navbar = () => {
             aria-expanded={isOpen}
           >
             {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-          <button
-            type="button"
-            className="nav-icon-btn nav-mobile-search"
-            onClick={() => handleNavClick('products')}
-            aria-label="Browse Products"
-          >
-            <Search size={20} />
           </button>
         </div>
 
@@ -135,6 +127,14 @@ const Navbar = () => {
             {cartCount > 0 && <span className="nav-cart-badge">{cartCount}</span>}
           </button>
         </div>
+
+        {isOpen && (
+          <div
+            className="nav-mobile-backdrop"
+            onClick={() => setIsOpen(false)}
+            aria-hidden="true"
+          />
+        )}
 
         <ul className={`nav-menu ${isOpen ? 'open' : ''}`}>
           <li>

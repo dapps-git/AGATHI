@@ -15,6 +15,60 @@ const readInitialCart = () => {
   return [];
 };
 
+const flyToCart = (sourceEl, imageSrc) => {
+  if (typeof document === 'undefined') return;
+  const cartBtn = document.querySelector('.nav-cart-btn');
+  if (!cartBtn) return;
+
+  const cartRect = cartBtn.getBoundingClientRect();
+  const srcRect = sourceEl
+    ? sourceEl.getBoundingClientRect()
+    : { left: window.innerWidth / 2 - 24, top: window.innerHeight / 2 - 24, width: 48, height: 48 };
+
+  const startSize = Math.min(Math.max(srcRect.width * 0.65, 44), 90);
+  const startX = srcRect.left + srcRect.width / 2 - startSize / 2;
+  const startY = srcRect.top + srcRect.height / 2 - startSize / 2;
+
+  const targetX = cartRect.left + cartRect.width / 2 - 12;
+  const targetY = cartRect.top + cartRect.height / 2 - 12;
+
+  const flyer = document.createElement('img');
+  flyer.src = imageSrc || '/images/product-pouch.webp';
+  flyer.alt = '';
+  flyer.style.position = 'fixed';
+  flyer.style.left = `${startX}px`;
+  flyer.style.top = `${startY}px`;
+  flyer.style.width = `${startSize}px`;
+  flyer.style.height = `${startSize}px`;
+  flyer.style.objectFit = 'contain';
+  flyer.style.borderRadius = '12px';
+  flyer.style.background = '#ffffff';
+  flyer.style.boxShadow = '0 8px 20px rgba(0, 0, 0, 0.18)';
+  flyer.style.zIndex = '9999';
+  flyer.style.pointerEvents = 'none';
+  flyer.style.transition = 'transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.58s ease';
+  flyer.style.transform = 'translate3d(0, 0, 0) scale(1)';
+  flyer.style.opacity = '1';
+  document.body.appendChild(flyer);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      const dx = targetX - startX;
+      const dy = targetY - startY;
+      flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(0.24)`;
+      flyer.style.opacity = '0.25';
+    });
+  });
+
+  setTimeout(() => {
+    flyer.remove();
+    cartBtn.classList.remove('cart-bump');
+    void cartBtn.offsetWidth;
+    cartBtn.classList.add('cart-bump');
+    setTimeout(() => cartBtn.classList.remove('cart-bump'), 360);
+  }, 590);
+};
+
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState(readInitialCart);
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -25,9 +79,10 @@ export const CartProvider = ({ children }) => {
     } catch {}
   }, [cartItems]);
 
-  const addToCart = useCallback((product, quantity = 1, openDrawer = true) => {
+  const addToCart = useCallback((product, quantity = 1, openDrawer = false, sourceEl = null) => {
     if (!product || !product._id) return;
     const qty = Math.max(1, Number(quantity) || 1);
+    const imgSrc = (product.images && product.images[0]) || '/images/product-pouch.webp';
     setCartItems((prev) => {
       const existingIdx = prev.findIndex((item) => item._id === product._id);
       if (existingIdx !== -1) {
@@ -45,12 +100,16 @@ export const CartProvider = ({ children }) => {
           name: product.name,
           price: Number(product.price),
           mrp: product.mrp ? Number(product.mrp) : undefined,
-          image: (product.images && product.images[0]) || '/images/product-pouch.webp',
+          image: imgSrc,
           quantity: qty,
         },
       ];
     });
-    if (openDrawer) setIsCartOpen(true);
+    if (openDrawer) {
+      setIsCartOpen(true);
+    } else {
+      flyToCart(sourceEl, imgSrc);
+    }
   }, []);
 
   const updateQuantity = useCallback((productId, newQuantity) => {

@@ -2,6 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, ArrowRight, ArrowLeft, Send, CheckCircle, Search, CreditCard, Truck } from 'lucide-react';
 import { AcceptedPaymentsStrip } from './PaymentIcons';
+import PhoneOtpStep from './PhoneOtpStep';
 import { AuthContext } from '../context/AuthContext';
 import API from '../utils/api';
 import { Country, State, City } from 'country-state-city';
@@ -38,7 +39,7 @@ const KERALA_DISTRICTS = {
 const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, onClose }) => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [pinValidating, setPinValidating] = useState(false);
@@ -420,7 +421,7 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
           pinCode: formData.pinCode,
         },
         theme: {
-          color: '#2F4F1E',
+          color: '#5b6e31',
         },
         handler: async (response) => {
           try {
@@ -607,26 +608,30 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
         </button>
 
         <div className="modal-body" style={{ padding: '20px 24px' }}>
-          <div className="checkout-free-shipping-banner">
-            <Truck size={18} strokeWidth={2.2} />
-            <span>Free Shipping On All Orders</span>
-          </div>
+          {step >= 1 && (
+            <>
+              <div className="checkout-free-shipping-banner">
+                <Truck size={18} strokeWidth={2.2} />
+                <span>Free Shipping On All Orders</span>
+              </div>
 
-          {/* Header */}
-          <div className="modal-header" style={{ marginBottom: '14px' }}>
-            <h3 style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <img src={leafIcon} alt="" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />
-              <span>Place Your Order</span>
-            </h3>
-            <p style={{ fontSize: '0.78rem', margin: 0 }}>
-              {step === 1 && 'Enter your contact and shipping details.'}
-              {step === 2 && 'Review your order and confirm quantity.'}
-              {step === 3 && (paymentResult ? 'Payment confirmed! Thank you for your order.' : 'Order submitted! Connecting to WhatsApp...')}
-            </p>
-          </div>
+              {/* Header */}
+              <div className="modal-header" style={{ marginBottom: '14px' }}>
+                <h3 style={{ fontSize: '1.15rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <img src={leafIcon} alt="" style={{ width: '20px', height: '20px', objectFit: 'contain' }} />
+                  <span>Place Your Order</span>
+                </h3>
+                <p style={{ fontSize: '0.78rem', margin: 0 }}>
+                  {step === 1 && 'Enter your contact and shipping details.'}
+                  {step === 2 && 'Review your order and confirm quantity.'}
+                  {step === 3 && (paymentResult ? 'Payment confirmed! Thank you for your order.' : 'Order submitted! Connecting to WhatsApp...')}
+                </p>
+              </div>
+            </>
+          )}
 
           {/* Step Indicators */}
-          {step <= 2 && (
+          {step >= 1 && step <= 2 && (
             <div className="order-steps" style={{ marginBottom: '16px' }}>
               <div className="order-step-item">
                 <div className={`order-step-circle ${step >= 1 ? 'active' : ''} ${step > 1 ? 'done' : ''}`}>1</div>
@@ -636,6 +641,17 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
                 <div className={`order-step-circle ${step >= 2 ? 'active' : ''}`}>2</div>
               </div>
             </div>
+          )}
+
+          {step === 0 && (
+            <PhoneOtpStep
+              initialPhone={formData.phone}
+              onVerified={(verifiedPhone) => {
+                setFormData((prev) => ({ ...prev, phone: verifiedPhone }));
+                setFieldErrors((prev) => ({ ...prev, phone: '' }));
+                setStep(1);
+              }}
+            />
           )}
 
           {error && <div className="alert alert-danger" style={{ fontSize: '0.8rem', padding: '8px 12px', marginBottom: '12px' }}>{error}</div>}

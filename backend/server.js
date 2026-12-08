@@ -17,6 +17,7 @@ import audioReviewRoutes from './routes/audioReviews.js';
 import reviewImageRoutes from './routes/reviewImages.js';
 import paymentRoutes from './routes/payment.js';
 import productReviewRoutes from './routes/productReviews.js';
+import otpRoutes from './routes/otp.js';
 
 // Load env vars
 dotenv.config({ path: path.join(__dirname, '.env') });
@@ -67,6 +68,7 @@ app.use('/api/stats', statsRoutes);
 app.use('/api/audio-reviews', audioReviewRoutes);
 app.use('/api/review-images', reviewImageRoutes);
 app.use('/api/product-reviews', productReviewRoutes);
+app.use('/api/otp', otpRoutes);
 app.use('/api', paymentRoutes);
 
 // Base route

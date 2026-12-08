@@ -1,7 +1,17 @@
 import React, { useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, ShoppingCart } from 'lucide-react';
 import { CartContext } from '../context/CartContext';
+
+const getProductImageClass = (name = '') => {
+  const n = name.toLowerCase();
+  if (n.includes('choornam')) return 'product-card-img product-card-img--cover';
+  if (n.includes('hair pack') || n.includes('face glow')) return 'product-card-img product-card-img--compact';
+  if (n.includes('200 ml') || n.includes('200ml') || n.includes('body massage') || n.includes('face pack') || n.includes('ubtan')) {
+    return 'product-card-img product-card-img--zoom';
+  }
+  return 'product-card-img';
+};
 
 const ProductCard = ({ product, onBuyNow }) => {
   const navigate = useNavigate();
@@ -14,25 +24,14 @@ const ProductCard = ({ product, onBuyNow }) => {
 
   const mainImage = (product.images && product.images[0]) || '/images/product-pouch.webp';
 
-  const nameLower = product.name ? product.name.toLowerCase() : '';
-  const isBottle100ml = nameLower.includes('100 ml') || nameLower.includes('100ml');
-  const isHairPack = nameLower.includes('hair pack');
-  const isFaceGlow = nameLower.includes('face glow');
-
-  let imgScaleClass = '';
-  if (isBottle100ml || isFaceGlow) {
-    imgScaleClass = ' product-card-img--scaled-bottle';
-  } else if (isHairPack) {
-    imgScaleClass = ' product-card-img--scaled-jar';
-  }
-
   return (
     <div className="product-card" onClick={handleViewDetails} style={{ cursor: 'pointer' }}>
       <div className="product-img-wrapper">
         <img
           src={mainImage}
           alt={product.name}
-          className={`product-card-img${imgScaleClass}`}
+          decoding="async"
+          className={getProductImageClass(product.name)}
           onError={(e) => {
             e.target.onerror = null;
             e.target.src = '/images/product-pouch.webp';
@@ -47,9 +46,9 @@ const ProductCard = ({ product, onBuyNow }) => {
 
         <div className="product-price" style={{ fontWeight: '500' }}>
           {product.mrp && Number(product.mrp) > Number(product.price) && (
-            <span className="price-mrp-strike">Rs. {Number(product.mrp).toFixed(2)}</span>
+            <span className="price-mrp-strike">₹{Number(product.mrp)}</span>
           )}
-          <span className="price-selling">Rs. {Number(product.price).toFixed(2)}</span>
+          <span className="price-selling">₹{Number(product.price)}</span>
         </div>
 
         <div className="product-card-actions">
@@ -57,12 +56,14 @@ const ProductCard = ({ product, onBuyNow }) => {
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              addToCart(product, 1, true);
+              const imgEl = e.currentTarget.closest('.product-card')?.querySelector('img') || e.currentTarget;
+              addToCart(product, 1, false, imgEl);
             }}
             className="btn btn-outline product-btn-details"
-            title="Add to Cart"
+            title="Add to cart"
           >
-            <span className="product-btn-text">Add to Cart</span>
+            <ShoppingCart size={14} />
+            <span className="product-btn-text">Add to cart</span>
           </button>
           <button
             type="button"
@@ -71,10 +72,9 @@ const ProductCard = ({ product, onBuyNow }) => {
               onBuyNow(product);
             }}
             className="btn btn-primary product-btn-buy"
-            title="Buy this product"
+            title="Buy it now"
           >
-            <ShoppingBag size={14} />
-            <span>Buy Now</span>
+            <span>Buy it now</span>
           </button>
         </div>
       </div>

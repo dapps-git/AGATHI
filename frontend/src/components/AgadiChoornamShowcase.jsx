@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import API from '../utils/api';
 import CUSTOMER_VOICE_REVIEWS from '../utils/defaultVoiceReviews';
+import CustomerReviewsMarquee from './CustomerReviewsMarquee';
 
 const AgadiChoornamShowcase = () => {
   const navigate = useNavigate();
@@ -102,67 +103,24 @@ const AgadiChoornamShowcase = () => {
 
           <div className="showcase-divider"></div>
 
-          {/* 2. How to Use */}
+          {/* 2. How To Use ? (Editorial Step-by-Step Layout) */}
           <div className="showcase-block">
-            <h2 className="showcase-title">How to Use</h2>
-            <div className="how-to-use-layout">
-              <div className="how-steps-grid">
-                <div className="how-step-card">
-                  <div className="how-icon-box">
-                    <span className="how-step-emoji">🥄</span>
-                  </div>
-                  <span className="how-step-label">1 Spoon</span>
-                </div>
-
-                <div className="how-step-card">
-                  <div className="how-icon-box">
-                    <span className="how-step-emoji">🥛</span>
-                  </div>
-                  <span className="how-step-label">
-                    With Lukewarm
-                    <br />
-                    Milk / Water
-                  </span>
-                </div>
-
-                <div className="how-step-card">
-                  <div className="how-icon-box">
-                    <Sun size={34} className="how-sun-icon" />
-                  </div>
-                  <span className="how-step-label">
-                    Morning
-                    <br />
-                    After Food
-                  </span>
-                </div>
-
-                <div className="how-step-card">
-                  <div className="how-icon-box">
-                    <Moon size={34} className="how-moon-icon" />
-                  </div>
-                  <span className="how-step-label">
-                    Night
-                    <br />
-                    After Food
-                  </span>
-                </div>
-              </div>
-
-              <div className="how-additional-card">
-                <h4 className="how-additional-title">Additional Instructions</h4>
-                <ul className="how-additional-list">
-                  <li>Milk can be normal or milk powder.</li>
-                  <li>Can also be taken with lukewarm water.</li>
-                  <li>Prefer after food.</li>
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                  className="how-read-more-btn"
-                >
-                  <span>Order Now</span>
-                  <ArrowRight size={14} />
-                </button>
+            <div className="htu-editorial-box">
+              <h2 className="htu-editorial-title">How To Use ?</h2>
+              <ul className="htu-editorial-steps">
+                <li>
+                  <strong>Step 1:</strong> Take 1 spoon of Agadi Choornam Weight Gain Powder.
+                </li>
+                <li>
+                  <strong>Step 2:</strong> Mix well with lukewarm milk (normal milk or milk powder) or lukewarm water.
+                </li>
+                <li>
+                  <strong>Step 3:</strong> Consume twice daily — once in the morning after food and once at night after food for best results.
+                </li>
+              </ul>
+              <div className="htu-editorial-note">
+                <strong>Note :</strong>
+                <p>Prefer taking after food. Store in a cool, dry place away from direct sunlight.</p>
               </div>
             </div>
           </div>
@@ -296,6 +254,11 @@ const AgadiChoornamShowcase = () => {
                 <ArrowRight size={14} />
               </button>
             </div>
+          </div>
+
+          {/* Customer Review Image Train Animation */}
+          <div style={{ marginTop: '20px' }}>
+            <CustomerReviewsMarquee compact />
           </div>
         </div>
       </section>

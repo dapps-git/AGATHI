@@ -1,5 +1,6 @@
 import express from 'express';
 import mongoose from 'mongoose';
+import { gzipSync } from 'zlib';
 import connectDB from '../config/db.js';
 import Product from '../models/Product.js';
 import { protect, admin } from '../middleware/auth.js';
@@ -8,17 +9,32 @@ import { getFallbackDb, saveFallbackDb } from '../utils/dbFallback.js';
 const router = express.Router();
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
-let productsCache = { full: null, card: null, expiresAt: 0 };
+let productsCache = { full: null, card: null, cardGzip: null, expiresAt: 0 };
 
 const invalidateProductsCache = () => {
-  productsCache = { full: null, card: null, expiresAt: 0 };
+  productsCache = { full: null, card: null, cardGzip: null, expiresAt: 0 };
 };
 
 const toCardShape = (products) =>
   products.map((p) => ({
-    ...p,
+    _id: p._id,
+    name: p.name,
+    price: p.price,
+    mrp: p.mrp,
     images: Array.isArray(p.images) && p.images.length > 0 ? [p.images[0]] : [],
   }));
+
+const sendCardResponse = (req, res, cardList) => {
+  res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  const acceptEncoding = req.headers['accept-encoding'] || '';
+  if (acceptEncoding.includes('gzip') && productsCache.cardGzip) {
+    res.set('Content-Encoding', 'gzip');
+    res.set('Vary', 'Accept-Encoding');
+    res.type('application/json');
+    return res.send(productsCache.cardGzip);
+  }
+  return res.json(cardList);
+};
 
 // @desc    Fetch all products
 // @route   GET /api/products
@@ -30,9 +46,10 @@ router.get('/', async (req, res) => {
 
     if (now < productsCache.expiresAt) {
       if (isCard && productsCache.card) {
-        return res.json(productsCache.card);
+        return sendCardResponse(req, res, productsCache.card);
       }
       if (!isCard && productsCache.full) {
+        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
         return res.json(productsCache.full);
       }
     }
@@ -45,16 +62,20 @@ router.get('/', async (req, res) => {
     if (mongoose.connection.readyState === 1) {
       const query = Product.find({}).sort({ createdAt: -1 });
       if (isCard) {
-        query.select('name price mrp description benefits images createdAt updatedAt').slice('images', 1);
+        query.select('name price mrp images').slice('images', 1);
       }
       products = await query.lean();
 
       // Only cache real MongoDB results (never cache fallback DB on cold start)
       if (isCard) {
         productsCache.card = products;
+        productsCache.cardGzip = gzipSync(Buffer.from(JSON.stringify(products)));
+        productsCache.expiresAt = now + CACHE_TTL_MS;
+        return sendCardResponse(req, res, products);
       } else {
         productsCache.full = products;
         productsCache.card = toCardShape(products);
+        productsCache.cardGzip = gzipSync(Buffer.from(JSON.stringify(productsCache.card)));
       }
       productsCache.expiresAt = now + CACHE_TTL_MS;
     } else {
@@ -63,7 +84,7 @@ router.get('/', async (req, res) => {
       products = isCard ? toCardShape(list) : list;
     }
 
-    res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });

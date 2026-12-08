@@ -45,7 +45,7 @@ const getInitialProducts = () => {
         return parsed;
       }
     }
-  } catch (e) {}
+  } catch (e) { }
   return [];
 };
 
@@ -141,7 +141,7 @@ const Home = () => {
           setProducts(data);
           try {
             localStorage.setItem('agadi_products_cache', JSON.stringify(data));
-          } catch (storageErr) {}
+          } catch (storageErr) { }
         }
       } catch (error) {
         console.error('Failed to load products from API:', error);
@@ -151,7 +151,7 @@ const Home = () => {
     };
     fetchProducts();
     const preloadTimer = setTimeout(() => {
-      import('../components/OrderModal').catch(() => {});
+      import('../components/OrderModal').catch(() => { });
     }, 1500);
     return () => {
       isMounted = false;
@@ -166,7 +166,7 @@ const Home = () => {
       try {
         const stored = await getDynamicReviews();
         localDynUrls = stored.map(i => i.url).filter(u => u && !isBrokenReviewUrl(u));
-      } catch (e) {}
+      } catch (e) { }
 
       try {
         const { data } = await API.get('/review-images');
@@ -251,14 +251,11 @@ const Home = () => {
   }, [user, products]);
 
   const handleBuyNow = (product) => {
-    if (!user) {
-      localStorage.setItem('selectedProductId', product._id);
-      navigate('/login');
-    } else if (user.isAdmin) {
+    if (user && user.isAdmin) {
       alert('Admin accounts cannot place orders. Please log out and sign in with a customer account.');
-    } else {
-      setSelectedProduct(product);
+      return;
     }
+    setSelectedProduct(product);
   };
 
   const handleContactSubmit = (e) => {
@@ -373,13 +370,10 @@ const Home = () => {
       </section>
 
       {/* Product Section */}
-      <section id="products" className="products section-padding" style={{ backgroundColor: 'var(--card-bg)' }}>
+      <section id="products" className="products section-padding" style={{ backgroundColor: '#ffffff', padding: '20px 0' }}>
         <div className="container" style={{ maxWidth: '100%', padding: '0 24px' }}>
-          <div className="text-center">
-            <h2 className="section-title">Our Premium Formulations</h2>
-            <p className="section-subtitle">
-              Choose the package that aligns with your goal. Freshly processed herbs sealed for freshness.
-            </p>
+          <div className="text-center" style={{ marginBottom: '18px' }}>
+            <h2 className="section-title" style={{ marginBottom: 0 }}>Our Products</h2>
           </div>
 
           {loading ? (
@@ -407,7 +401,7 @@ const Home = () => {
       </section>
 
       {/* Reviews Section */}
-      <section className="reviews section-padding">
+      <section className="reviews section-padding" style={{ padding: '22px 0' }}>
         <div className="container" style={{ maxWidth: '100%', padding: '0' }}>
           <div className="text-center" style={{ padding: '0 24px' }}>
             <h2 className="section-title">What Our Customers Say</h2>
@@ -439,6 +433,7 @@ const Home = () => {
                   onClick={() => setSelectedImage(img)}
                   onError={e => { e.currentTarget.style.display = 'none'; }}
                 />
+
               ))}
             </div>
           </div>
@@ -452,23 +447,23 @@ const Home = () => {
       </section>
 
       {/* Store Trust & Security Strip */}
-      <section style={{ padding: '24px 16px', background: '#ffffff', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
+      <section style={{ padding: '14px 16px', background: '#ffffff', borderTop: '1px solid #f1f5f9', borderBottom: '1px solid #f1f5f9' }}>
         <div className="container" style={{ maxWidth: '820px' }}>
           <TrustHighlightsStrip />
         </div>
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="contact section-padding">
+      <section id="contact" className="contact section-padding" style={{ padding: '24px 0' }}>
         <div className="container">
-          <div className="text-center">
+          <div className="text-center" style={{ marginBottom: '20px' }}>
             <h2 className="section-title">Connect With Us</h2>
-            <p className="section-subtitle">
-              Have questions about dosage or duration? Reach out to our Ayurvedic practitioners.
+            <p className="section-subtitle" style={{ maxWidth: '460px', margin: '0 auto' }}>
+              Need help with dosage or orders? Reach our Kerala Ayurveda team directly.
             </p>
           </div>
 
-          <div className="contact-grid" style={{ gridTemplateColumns: '1fr', maxWidth: '680px', margin: '0 auto' }}>
+          <div className="contact-grid contact-grid--single">
             <div className="contact-info">
               <a href="https://wa.me/919539416003?text=Hello,%20I'd%20like%20to%20place%20an%20order%20for%20Agadi%20Choornam." target="_blank" rel="noopener noreferrer" className="contact-card">
                 <div className="contact-icon-wrapper" style={{ color: '#25D366' }}>

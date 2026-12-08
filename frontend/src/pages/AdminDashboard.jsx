@@ -1117,8 +1117,8 @@ const AdminDashboard = () => {
   if (loading && !stats) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', height: '100vh', gap: '16px', background: '#fafbfa' }}>
-        <RefreshCw size={36} style={{ color: '#2F4F1E', animation: 'spin 1s linear infinite' }} />
-        <p style={{ color: '#2F4F1E', fontWeight: '600', fontSize: '1rem' }}>Loading Admin Panel...</p>
+        <RefreshCw size={36} style={{ color: '#5b6e31', animation: 'spin 1s linear infinite' }} />
+        <p style={{ color: '#5b6e31', fontWeight: '600', fontSize: '1rem' }}>Loading Admin Panel...</p>
         <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
       </div>
     );
