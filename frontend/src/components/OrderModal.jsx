@@ -39,7 +39,7 @@ const KERALA_DISTRICTS = {
 const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, onClose }) => {
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [pinValidating, setPinValidating] = useState(false);
