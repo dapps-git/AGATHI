@@ -24,8 +24,20 @@ const toCardShape = (products) =>
     images: Array.isArray(p.images) && p.images.length > 0 ? [p.images[0]] : [],
   }));
 
+const toCardUrlShape = (products) =>
+  products.map((p) => ({
+    _id: p._id,
+    name: p.name,
+    price: p.price,
+    mrp: p.mrp,
+    imagePath: `/products/${p._id}/image`,
+  }));
+
 const sendCardResponse = (req, res, cardList) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  if (req.query.urls === '1') {
+    return res.json(toCardUrlShape(cardList));
+  }
   const acceptEncoding = req.headers['accept-encoding'] || '';
   if (acceptEncoding.includes('gzip') && productsCache.cardGzip) {
     res.set('Content-Encoding', 'gzip');
@@ -88,6 +100,55 @@ router.get('/', async (req, res) => {
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// @desc    Serve primary product image as binary (cached by browser/CDN)
+// @route   GET /api/products/:id/image
+// @access  Public
+router.get('/:id/image', async (req, res) => {
+  try {
+    const id = req.params.id;
+    let firstImage = null;
+
+    const cachedList = productsCache.card || productsCache.full;
+    if (Array.isArray(cachedList)) {
+      const hit = cachedList.find((p) => String(p._id) === String(id));
+      if (hit && Array.isArray(hit.images) && hit.images[0]) {
+        firstImage = hit.images[0];
+      }
+    }
+
+    if (!firstImage) {
+      if (mongoose.connection.readyState !== 1) {
+        await connectDB();
+      }
+      if (mongoose.connection.readyState === 1) {
+        const doc = await Product.findById(id).select('images').slice('images', 1).lean();
+        firstImage = doc?.images?.[0] || null;
+      } else {
+        const db = getFallbackDb();
+        const hit = (db.products || []).find((p) => String(p._id) === String(id));
+        firstImage = hit?.images?.[0] || null;
+      }
+    }
+
+    if (!firstImage) {
+      return res.redirect('/images/product-pouch.webp');
+    }
+
+    const match = /^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/.exec(firstImage);
+    if (match) {
+      const mimeType = match[1];
+      const buffer = Buffer.from(match[2], 'base64');
+      res.set('Content-Type', mimeType);
+      res.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      return res.send(buffer);
+    }
+
+    return res.redirect(firstImage);
+  } catch (error) {
+    return res.redirect('/images/product-pouch.webp');
   }
 });
 

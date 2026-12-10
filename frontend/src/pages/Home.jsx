@@ -129,7 +129,7 @@ const Home = () => {
           data = await prefetchPromise;
         }
         if (!Array.isArray(data) || data.length === 0) {
-          const res = await API.get('/products?card=1');
+          const res = await API.get('/products?card=1&urls=1');
           data = res.data;
         }
         const isOldFallback =
@@ -137,10 +137,16 @@ const Home = () => {
           data.length === 1 &&
           data[0]?._id === '6a63821d848b68b7cd25b23d';
         if (data && Array.isArray(data) && data.length > 0 && !isOldFallback && isMounted) {
-          memoryProducts = data;
-          setProducts(data);
+          const base = (API.defaults.baseURL || '').replace(/\/$/, '');
+          const normalized = data.map((p) =>
+            p.imagePath && (!p.images || p.images.length === 0)
+              ? { ...p, images: [`${base}${p.imagePath}`] }
+              : p
+          );
+          memoryProducts = normalized;
+          setProducts(normalized);
           try {
-            localStorage.setItem('agadi_products_cache', JSON.stringify(data));
+            localStorage.setItem('agadi_products_cache', JSON.stringify(normalized));
           } catch (storageErr) { }
         }
       } catch (error) {
@@ -377,19 +383,24 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="products-grid">
-              {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => (
-                <div key={n} className="product-card" style={{ padding: '10px' }}>
-                  <div className="skeleton-box" style={{ width: '100%', aspectRatio: '1 / 1', borderRadius: '6px' }} />
-                  <div className="skeleton-box" style={{ width: '80%', height: '14px', borderRadius: '4px', marginTop: '10px' }} />
-                  <div className="skeleton-box" style={{ width: '45%', height: '18px', borderRadius: '4px', marginTop: '6px' }} />
-                  <div style={{ display: 'flex', gap: '6px', marginTop: '10px' }}>
-                    <div className="skeleton-box" style={{ width: '34px', height: '32px', borderRadius: '6px' }} />
-                    <div className="skeleton-box" style={{ flex: 1, height: '32px', borderRadius: '6px' }} />
+            <>
+              <p style={{ textAlign: 'center', fontSize: '0.82rem', color: '#64748b', margin: '-6px 0 14px', fontWeight: 500 }}>
+                Loading products...
+              </p>
+              <div className="products-grid">
+                {[1, 2, 3, 4, 5, 6].map(n => (
+                  <div key={n} className="product-card" style={{ padding: '10px' }}>
+                    <div className="skeleton-box" style={{ width: '100%', aspectRatio: '1 / 1', borderRadius: '6px' }} />
+                    <div className="skeleton-box" style={{ width: '82%', height: '14px', borderRadius: '4px', marginTop: '10px' }} />
+                    <div className="skeleton-box" style={{ width: '48%', height: '18px', borderRadius: '4px', marginTop: '6px' }} />
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '10px' }}>
+                      <div className="skeleton-box" style={{ width: '100%', height: '36px', borderRadius: '10px' }} />
+                      <div className="skeleton-box" style={{ width: '100%', height: '36px', borderRadius: '10px' }} />
+                    </div>
                   </div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            </>
           ) : (
             <div className="products-grid">
               {products.map((product) => (

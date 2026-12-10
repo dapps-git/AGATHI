@@ -22,7 +22,7 @@
   <link rel="preload" as="image" href="/images/mobilehero.jpg" type="image/jpeg" media="(max-width: 768px)" />
   <script>
     if (location.hostname.indexOf('agadinaturals.com') !== -1 || location.hostname.indexOf('agadichoornam.com') !== -1) {
-      window.__AGADI_PRODUCTS_PREFETCH__ = fetch('https://tweaki.pw/agadi/api/products?card=1')
+      window.__AGADI_PRODUCTS_PREFETCH__ = fetch('https://tweaki.pw/agadi/api/products?card=1&urls=1')
         .then(function (r) { return r.ok ? r.json() : null; })
         .catch(function () { return null; });
     }
