@@ -68,7 +68,9 @@ const AdminDashboard = () => {
       const cached = localStorage.getItem('agadi_products_cache');
       if (cached) {
         const parsed = JSON.parse(cached);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(p => p && p.description !== undefined)) {
+          return parsed;
+        }
       }
     } catch (e) {}
     return [];
@@ -213,7 +215,7 @@ const AdminDashboard = () => {
   const fetchProducts = async () => {
     setLoadingProducts(true);
     try {
-      const productsRes = await adminAPI.get('/products').catch(() => null);
+      const productsRes = await adminAPI.get(`/products?nocache=1&_t=${Date.now()}`).catch(() => null);
       if (productsRes && Array.isArray(productsRes.data)) {
         setProducts(productsRes.data);
         try {
@@ -565,6 +567,7 @@ const AdminDashboard = () => {
       try {
         await adminAPI.delete(`/products/${productId}`);
         setProducts(products.filter(p => p._id !== productId));
+        try { localStorage.removeItem('agadi_products_cache'); } catch (e) {}
         setSuccess('Product deleted.');
         setTimeout(() => setSuccess(''), 3000);
         fetchData();
@@ -637,6 +640,7 @@ const AdminDashboard = () => {
   // Convert Main Image file → WebP Base64 and compress
   const handleMainImageChange = async (e) => {
     const file = e.target.files[0];
+    e.target.value = '';
     if (!file) return;
 
     try {
@@ -653,6 +657,7 @@ const AdminDashboard = () => {
   // Convert Inner Image file → WebP Base64 and compress
   const handleInnerImageChange = async (e) => {
     const file = e.target.files[0];
+    e.target.value = '';
     if (!file) return;
 
     try {
@@ -737,6 +742,7 @@ const AdminDashboard = () => {
         setProducts(prev => [data, ...prev]);
         setSuccess(`Product "${data.name}" created successfully!`);
       }
+      try { localStorage.removeItem('agadi_products_cache'); } catch (e) {}
       setProductModalOpen(false);
       setTimeout(() => setSuccess(''), 4000);
       fetchData();

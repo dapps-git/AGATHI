@@ -21,25 +21,33 @@ const toCardShape = (products) =>
     name: p.name,
     price: p.price,
     mrp: p.mrp,
+    updatedAt: p.updatedAt,
     images: Array.isArray(p.images) && p.images.length > 0 ? [p.images[0]] : [],
   }));
 
 const toCardUrlShape = (products) =>
-  products.map((p) => ({
-    _id: p._id,
-    name: p.name,
-    price: p.price,
-    mrp: p.mrp,
-    imagePath: `/products/${p._id}/image`,
-  }));
+  products.map((p) => {
+    const version = p.updatedAt ? new Date(p.updatedAt).getTime() : '';
+    return {
+      _id: p._id,
+      name: p.name,
+      price: p.price,
+      mrp: p.mrp,
+      updatedAt: p.updatedAt,
+      imagePath: version ? `/products/${p._id}/image?v=${version}` : `/products/${p._id}/image`,
+    };
+  });
 
-const sendCardResponse = (req, res, cardList) => {
-  res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+const sendCardResponse = (req, res, cardList, noCache = false) => {
+  res.set(
+    'Cache-Control',
+    noCache ? 'no-store, no-cache, must-revalidate' : 'public, max-age=15, stale-while-revalidate=60'
+  );
   if (req.query.urls === '1') {
     return res.json(toCardUrlShape(cardList));
   }
   const acceptEncoding = req.headers['accept-encoding'] || '';
-  if (acceptEncoding.includes('gzip') && productsCache.cardGzip) {
+  if (!noCache && acceptEncoding.includes('gzip') && productsCache.cardGzip) {
     res.set('Content-Encoding', 'gzip');
     res.set('Vary', 'Accept-Encoding');
     res.type('application/json');
@@ -54,14 +62,15 @@ const sendCardResponse = (req, res, cardList) => {
 router.get('/', async (req, res) => {
   try {
     const isCard = req.query.card === '1';
+    const noCache = req.query.nocache === '1' || Boolean(req.query._t);
     const now = Date.now();
 
-    if (now < productsCache.expiresAt) {
+    if (!noCache && now < productsCache.expiresAt) {
       if (isCard && productsCache.card) {
-        return sendCardResponse(req, res, productsCache.card);
+        return sendCardResponse(req, res, productsCache.card, false);
       }
       if (!isCard && productsCache.full) {
-        res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+        res.set('Cache-Control', 'public, max-age=15, stale-while-revalidate=60');
         return res.json(productsCache.full);
       }
     }
@@ -74,7 +83,7 @@ router.get('/', async (req, res) => {
     if (mongoose.connection.readyState === 1) {
       const query = Product.find({}).sort({ createdAt: -1 });
       if (isCard) {
-        query.select('name price mrp images').slice('images', 1);
+        query.select('name price mrp images updatedAt').slice('images', 1);
       }
       products = await query.lean();
 
@@ -83,7 +92,7 @@ router.get('/', async (req, res) => {
         productsCache.card = products;
         productsCache.cardGzip = gzipSync(Buffer.from(JSON.stringify(products)));
         productsCache.expiresAt = now + CACHE_TTL_MS;
-        return sendCardResponse(req, res, products);
+        return sendCardResponse(req, res, products, noCache);
       } else {
         productsCache.full = products;
         productsCache.card = toCardShape(products);
@@ -96,7 +105,10 @@ router.get('/', async (req, res) => {
       products = isCard ? toCardShape(list) : list;
     }
 
-    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+    res.set(
+      'Cache-Control',
+      noCache ? 'no-store, no-cache, must-revalidate' : 'public, max-age=15, stale-while-revalidate=60'
+    );
     res.json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -142,7 +154,10 @@ router.get('/:id/image', async (req, res) => {
       const mimeType = match[1];
       const buffer = Buffer.from(match[2], 'base64');
       res.set('Content-Type', mimeType);
-      res.set('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+      res.set(
+        'Cache-Control',
+        req.query.v ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, max-age=60'
+      );
       return res.send(buffer);
     }
 
@@ -237,7 +252,7 @@ router.put('/:id', protect, admin, async (req, res) => {
     if (mongoose.connection.readyState === 1) {
       const product = await Product.findById(req.params.id);
       if (product) {
-        if (name) product.name = name;
+        if (typeof name === 'string' && name.trim()) product.name = name.trim();
         if (price !== undefined) {
           const cleanPrice = typeof price === 'string' ? Number(price.replace(/[^0-9.]/g, '')) : Number(price);
           if (!isNaN(cleanPrice)) {
@@ -254,7 +269,7 @@ router.put('/:id', protect, admin, async (req, res) => {
             }
           }
         }
-        if (description) product.description = description;
+        if (typeof description === 'string' && description.trim()) product.description = description.trim();
         if (images && Array.isArray(images) && images.length > 0) {
           product.images = images;
         }
