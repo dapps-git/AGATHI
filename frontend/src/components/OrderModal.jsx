@@ -160,8 +160,13 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
     if (selectedCountryCode !== 'IN' || !/^\d{6}$/.test(pin)) return;
     setPinValidating(true);
     setPinValid(null);
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
     try {
-      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
+      const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`, {
+        signal: controller.signal,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (data[0]?.Status === 'Success' && data[0]?.PostOffice?.length > 0) {
         const po = data[0].PostOffice[0];
@@ -182,9 +187,11 @@ const OrderModal = ({ product, cartItems, initialQuantity = 1, onOrderSuccess, o
         setFieldErrors(prev => ({ ...prev, pinCode: 'Invalid PIN code. Please enter a valid one.' }));
       }
     } catch {
-      setPinValid(false);
-      setFieldErrors(prev => ({ ...prev, pinCode: 'Could not verify PIN. Check your connection.' }));
+      // Do not block checkout when the external postal API is unreachable or slow
+      setPinValid(null);
+      setFieldErrors(prev => ({ ...prev, pinCode: '' }));
     } finally {
+      clearTimeout(timeoutId);
       setPinValidating(false);
     }
   };
